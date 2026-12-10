@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-canvas: #f3f2ec;
+  --surface-paper: #ffffff;
+  --surface-bone: #eae8e0;
+  --surface-obsidian: #0b0c0b;
+  --olive-deep: #24311f;
+  --olive-mid: #495e40;
+  --olive-sage: #7e9270;
+  --ink-primary: #161815;
+  --ink-muted: #5a6156;
+  --border-hairline: #dfddd4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-academic), "Times New Roman", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+.hero-atmosphere {
+  background:
+    radial-gradient(62% 72% at 72% 38%, rgba(167, 184, 150, 0.55) 0%, rgba(167, 184, 150, 0) 70%),
+    radial-gradient(48% 58% at 18% 20%, rgba(44, 61, 36, 0.72) 0%, rgba(44, 61, 36, 0) 72%),
+    linear-gradient(128deg, #273621 0%, #485d3e 48%, #7b906c 100%);
+}
+
+.desk-grid {
+  background-color: #e9e7df;
+  background-image: radial-gradient(#d3d0c5 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-gentle {
+    animation: none;
+  }
 }
