@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ExternalLink, Eye, Layers, Loader2, PenLine, RefreshCw, Share2, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { BulkDropzone } from "@/components/lab/BulkDropzone";
 import { LabSheetPreview } from "@/components/lab/LabSheetPreview";
 import { PracticalEditor } from "@/components/lab/PracticalEditor";
@@ -359,6 +360,7 @@ export default function LabStudioPage() {
 
         {/* RIGHT PANE: STICKY LIVE A4 & PDF PREVIEW */}
         <div
+          data-lenis-prevent
           className={`desk-grid flex flex-col items-center p-5 sm:p-8 lg:sticky lg:top-14 lg:col-span-6 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto ${
             mobileTab === "preview" ? "flex" : "hidden lg:flex"
           }`}
@@ -435,80 +437,90 @@ export default function LabStudioPage() {
           </div>
 
           <div className="w-full max-w-[540px]">
-            {previewTab === "cover" ? (
-              <NirmaCoverPreview cover={project.cover} />
-            ) : previewTab === "index" ? (
-              <div
-                className="bg-white p-8 text-[#111111] shadow-[0_24px_60px_-20px_rgba(11,12,11,0.32)]"
-                style={{
-                  aspectRatio: "210 / 297",
-                  fontFamily: 'var(--font-serif-academic), "Times New Roman", serif',
-                }}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={previewTab === "practical" ? `practical-${activePractical?.id ?? "none"}` : previewTab}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
-                <h3 className="border-b border-[#111111] pb-2 text-center text-lg font-bold uppercase tracking-wider">
-                  Index
-                </h3>
-                <table className="mt-4 w-full border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-[#111111] text-left">
-                      <th className="py-2 pr-2 font-bold">Sr.</th>
-                      <th className="py-2 pr-2 font-bold">Aim / Practical Title</th>
-                      <th className="py-2 text-right font-bold">Lang</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {project.practicals.map((p) => (
-                      <tr key={p.id} className="border-b border-[#E5E5E5]">
-                        <td className="py-2 pr-2 align-top">{p.order}</td>
-                        <td className="py-2 pr-2 align-top">
-                          <span className="font-semibold">{p.title}</span>
-                          {p.aim ? (
-                            <p className="mt-0.5 text-[11px] text-[#444]">
-                              {p.aim}
-                            </p>
-                          ) : null}
-                        </td>
-                        <td className="py-2 text-right align-top font-mono text-[10px]">
-                          {LANGUAGE_LABELS[p.language]}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : previewTab === "practical" && activePractical ? (
-              <LabSheetPreview
-                practical={activePractical}
-                cover={project.cover}
-                options={project.templateOptions}
-              />
-            ) : (
-              <div className="border border-[#DFDDD4] bg-white shadow-[0_24px_60px_-20px_rgba(11,12,11,0.32)]">
-                {isGeneratingPreview ? (
-                  <div className="flex h-[680px] flex-col items-center justify-center gap-3 text-xs text-[#5A6156]">
-                    <Loader2 className="h-5 w-5 animate-spin text-[#273621]" />
-                    <span>Compiling syntax-highlighted Nirma PDF...</span>
+                {previewTab === "cover" ? (
+                  <NirmaCoverPreview cover={project.cover} />
+                ) : previewTab === "index" ? (
+                  <div
+                    className="bg-white p-8 text-[#111111] shadow-[0_24px_60px_-20px_rgba(11,12,11,0.32)]"
+                    style={{
+                      aspectRatio: "210 / 297",
+                      fontFamily: 'var(--font-serif-academic), "Times New Roman", serif',
+                    }}
+                  >
+                    <h3 className="border-b border-[#111111] pb-2 text-center text-lg font-bold uppercase tracking-wider">
+                      Index
+                    </h3>
+                    <table className="mt-4 w-full border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#111111] text-left">
+                          <th className="py-2 pr-2 font-bold">Sr.</th>
+                          <th className="py-2 pr-2 font-bold">Aim / Practical Title</th>
+                          <th className="py-2 text-right font-bold">Lang</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {project.practicals.map((p) => (
+                          <tr key={p.id} className="border-b border-[#E5E5E5]">
+                            <td className="py-2 pr-2 align-top">{p.order}</td>
+                            <td className="py-2 pr-2 align-top">
+                              <span className="font-semibold">{p.title}</span>
+                              {p.aim ? (
+                                <p className="mt-0.5 text-[11px] text-[#444]">
+                                  {p.aim}
+                                </p>
+                              ) : null}
+                            </td>
+                            <td className="py-2 text-right align-top font-mono text-[10px]">
+                              {LANGUAGE_LABELS[p.language]}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                ) : pdfPreviewUrl ? (
-                  <iframe
-                    src={pdfPreviewUrl}
-                    title="Compiled Nirma Lab PDF Preview"
-                    className="h-[720px] w-full"
+                ) : previewTab === "practical" && activePractical ? (
+                  <LabSheetPreview
+                    practical={activePractical}
+                    cover={project.cover}
+                    options={project.templateOptions}
                   />
                 ) : (
-                  <div className="flex h-[520px] flex-col items-center justify-center gap-3 p-6 text-center text-xs text-[#5A6156]">
-                    <p>Click Refresh PDF to inspect the exact compiled pages.</p>
-                    <button
-                      type="button"
-                      onClick={() => void handleRefreshPdfPreview()}
-                      className="bg-[#0B0C0B] px-4 py-2 font-medium text-white cursor-pointer"
-                    >
-                      Compile PDF Preview
-                    </button>
+                  <div className="border border-[#DFDDD4] bg-white shadow-[0_24px_60px_-20px_rgba(11,12,11,0.32)]">
+                    {isGeneratingPreview ? (
+                      <div className="flex h-[680px] flex-col items-center justify-center gap-3 text-xs text-[#5A6156]">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#273621]" />
+                        <span>Compiling syntax-highlighted Nirma PDF...</span>
+                      </div>
+                    ) : pdfPreviewUrl ? (
+                      <iframe
+                        src={pdfPreviewUrl}
+                        title="Compiled Nirma Lab PDF Preview"
+                        className="h-[720px] w-full"
+                      />
+                    ) : (
+                      <div className="flex h-[520px] flex-col items-center justify-center gap-3 p-6 text-center text-xs text-[#5A6156]">
+                        <p>Click Refresh PDF to inspect the exact compiled pages.</p>
+                        <button
+                          type="button"
+                          onClick={() => void handleRefreshPdfPreview()}
+                          className="bg-[#0B0C0B] px-4 py-2 font-medium text-white cursor-pointer"
+                        >
+                          Compile PDF Preview
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </main>

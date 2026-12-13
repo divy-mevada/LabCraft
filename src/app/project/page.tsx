@@ -1,11 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, PenLine, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ExternalLink,
+  Eye,
+  Layers,
+  Loader2,
+  PenLine,
+  RefreshCw,
+  Share2,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ProjectReportPreview } from "@/components/project/ProjectReportPreview";
+import { ProjectSectionEditor } from "@/components/project/ProjectSectionEditor";
+import { SourceIngestPanel } from "@/components/project/SourceIngestPanel";
 import { NirmaCoverForm } from "@/components/shared/NirmaCoverForm";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
 import { StudioHeader } from "@/components/shared/StudioHeader";
+import {
+  buildProjectExportFilename,
+  triggerBlobDownload,
+} from "@/lib/export/exportHelpers";
 import { useProjectStore } from "@/store/useProjectStore";
+import { DEFAULT_PROJECT_TEMPLATE_OPTIONS } from "@/types/project";
+
+type PreviewTab = "cover" | "body" | "pdf";
 
 export default function ProjectStudioPage() {
   const {
@@ -15,18 +35,112 @@ export default function ProjectStudioPage() {
     addStudent,
     updateStudent,
     removeStudent,
+    updateTemplateOptions,
     updateSources,
+    updateSections,
+    applySynthesizedReport,
+    addModule,
+    updateModule,
+    removeModule,
+    addTable,
+    updateTable,
+    removeTable,
+    addScreenshot,
+    updateScreenshotCaption,
+    removeScreenshot,
     loadSampleProject,
     resetProject,
   } = useProjectStore();
 
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
+  const [previewTab, setPreviewTab] = useState<PreviewTab>("cover");
+  const [exportingFormat, setExportingFormat] = useState<"pdf" | "docx" | null>(null);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
+  const [showShareBanner, setShowShareBanner] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const options = report.templateOptions ?? DEFAULT_PROJECT_TEMPLATE_OPTIONS;
+
+  useEffect(() => {
+    return () => {
+      if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+    };
+  }, [pdfPreviewUrl]);
 
   const showNotice = (message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3200);
+    setTimeout(() => setToast(null), 3600);
   };
+
+  const buildPdfBlob = async (): Promise<Blob> => {
+    const { generateProjectPdfBlob } = await import(
+      "@/lib/pdf/generateProjectPdf"
+    );
+    return generateProjectPdfBlob(report);
+  };
+
+  const handleRefreshPdfPreview = async () => {
+    setIsGeneratingPreview(true);
+    try {
+      const blob = await buildPdfBlob();
+      const nextUrl = URL.createObjectURL(blob);
+      setPdfPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+    } catch (err) {
+      console.error(err);
+      showNotice("Could not compile Project PDF preview.");
+    } finally {
+      setIsGeneratingPreview(false);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    setExportingFormat("pdf");
+    try {
+      const blob = await buildPdfBlob();
+      const filename = buildProjectExportFilename(report.cover, "pdf");
+      triggerBlobDownload(blob, filename);
+
+      const nextUrl = URL.createObjectURL(blob);
+      setPdfPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+      setShowShareBanner(true);
+      showNotice(`Downloaded ${filename}`);
+    } catch (err) {
+      console.error(err);
+      showNotice("Failed to generate Project PDF.");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const handleExportDocx = async () => {
+    setExportingFormat("docx");
+    try {
+      const { generateProjectDocxBlob } = await import(
+        "@/lib/docx/generateProjectDocx"
+      );
+      const blob = await generateProjectDocxBlob(report);
+      const filename = buildProjectExportFilename(report.cover, "docx");
+      triggerBlobDownload(blob, filename);
+      setShowShareBanner(true);
+      showNotice(`Downloaded ${filename}`);
+    } catch (err) {
+      console.error(err);
+      showNotice("Failed to generate Project Word (.docx).");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    "Just generated a formatted Nirma Project Report (with architecture diagram, tables, cover page & Word/PDF export) using LabCraft!"
+  )}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F3F2EC]">
@@ -34,25 +148,55 @@ export default function ProjectStudioPage() {
         mode="project"
         courseCode={report.cover.courseCode}
         hasHydrated={hasHydrated}
+        exportingFormat={exportingFormat}
         onLoadSample={() => {
           loadSampleProject();
+          setPreviewTab("body");
           showNotice("Loaded Chernobyl Disaster Case Study sample.");
         }}
         onReset={() => {
           resetProject();
           showNotice("Project workspace reset.");
         }}
-        onExportPdf={() =>
-          showNotice("Project Report PDF export will be wired in Phase 5.")
-        }
-        onExportDocx={() =>
-          showNotice("Project Report Word (.docx) export will be wired in Phase 5.")
-        }
+        onExportPdf={() => void handleExportPdf()}
+        onExportDocx={() => void handleExportDocx()}
       />
 
       {toast ? (
         <div className="fixed bottom-5 right-5 z-50 border border-[#273621] bg-[#0B0C0B] px-4 py-2.5 text-xs font-medium text-white shadow-lg">
           {toast}
+        </div>
+      ) : null}
+
+      {showShareBanner ? (
+        <div className="border-b border-[#D2D6C8] bg-[#E8ECE2] px-4 py-2.5 text-xs text-[#161815]">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-2">
+            <div className="flex items-center gap-2">
+              <Share2 className="h-3.5 w-3.5 text-[#273621]" />
+              <span>
+                <strong>Report downloaded!</strong> Share LabCraft with your Nirma project teammates.
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href={whatsappShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 bg-[#0B0C0B] px-3 py-1 font-medium text-white transition hover:bg-[#232722]"
+              >
+                Share on WhatsApp
+                <ExternalLink className="h-3 w-3" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowShareBanner(false)}
+                aria-label="Dismiss share banner"
+                className="p-1 text-[#5A6156] hover:text-[#161815] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -77,7 +221,7 @@ export default function ProjectStudioPage() {
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
-            Live Cover
+            Live Report
           </button>
         </div>
       </div>
@@ -97,72 +241,201 @@ export default function ProjectStudioPage() {
             onRemoveStudent={removeStudent}
           />
 
-          {/* AI Ingestion Shell (Phase 4 wires GitHub fetch + Gemini synthesis) */}
-          <section className="border border-[#DFDDD4] bg-white p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5A6156]">
-                  Source Ingestion
-                </p>
-                <h3 className="mt-0.5 text-base font-medium">
-                  GitHub Repo or AI Chat Transcript
-                </h3>
+          {/* Report Document Options */}
+          <section className="border border-[#DFDDD4] bg-white px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#5A6156]">
+                <Layers className="h-3.5 w-3.5" />
+                <span>Report Options</span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#273621] px-2.5 py-1 text-[11px] font-medium text-white">
-                <Sparkles className="h-3 w-3" />
-                Phase 4 AI
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              <label className="block">
-                <span className="text-xs font-medium text-[#5A6156]">
-                  Public GitHub Repository URL
-                </span>
-                <input
-                  type="url"
-                  value={report.sources.githubUrl}
-                  onChange={(e) => updateSources({ githubUrl: e.target.value })}
-                  placeholder="https://github.com/username/project-repo"
-                  className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-medium text-[#5A6156]">
-                  Paste ChatGPT / Claude / Gemini Conversation or Notes
-                </span>
-                <textarea
-                  rows={6}
-                  value={report.sources.chatTranscript}
-                  onChange={(e) =>
-                    updateSources({ chatTranscript: e.target.value })
-                  }
-                  placeholder="Press Ctrl+A -> Ctrl+C in your AI chat and paste here..."
-                  className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
-                />
-              </label>
+              <div className="flex flex-wrap gap-4 text-xs text-[#161815]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={options.showCoverPage}
+                    onChange={(e) =>
+                      updateTemplateOptions({ showCoverPage: e.target.checked })
+                    }
+                    className="accent-[#273621]"
+                  />
+                  Cover Page
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={options.showCertificate}
+                    onChange={(e) =>
+                      updateTemplateOptions({ showCertificate: e.target.checked })
+                    }
+                    className="accent-[#273621]"
+                  />
+                  Certificate
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={options.showTableOfContents}
+                    onChange={(e) =>
+                      updateTemplateOptions({
+                        showTableOfContents: e.target.checked,
+                      })
+                    }
+                    className="accent-[#273621]"
+                  />
+                  Table of Contents
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={options.showArchitectureDiagram}
+                    onChange={(e) =>
+                      updateTemplateOptions({
+                        showArchitectureDiagram: e.target.checked,
+                      })
+                    }
+                    className="accent-[#273621]"
+                  />
+                  Diagram
+                </label>
+              </div>
             </div>
           </section>
+
+          <SourceIngestPanel
+            cover={report.cover}
+            sources={report.sources}
+            onUpdateSources={updateSources}
+            onApplyDraft={(payload) => {
+              applySynthesizedReport(payload.sections, payload.suggestedTitle);
+              setPreviewTab("body");
+            }}
+            onNotice={showNotice}
+          />
+
+          <ProjectSectionEditor
+            sections={report.sections}
+            onUpdateSections={updateSections}
+            onAddModule={addModule}
+            onUpdateModule={updateModule}
+            onRemoveModule={removeModule}
+            onAddTable={addTable}
+            onUpdateTable={updateTable}
+            onRemoveTable={removeTable}
+            onAddScreenshot={addScreenshot}
+            onUpdateScreenshotCaption={updateScreenshotCaption}
+            onRemoveScreenshot={removeScreenshot}
+            onNotice={showNotice}
+          />
         </div>
 
-        {/* RIGHT PANE: STICKY LIVE COVER PREVIEW */}
+        {/* RIGHT PANE: STICKY LIVE PREVIEW & COMPILED PDF */}
         <div
+          data-lenis-prevent
           className={`desk-grid flex flex-col items-center p-5 sm:p-8 lg:sticky lg:top-14 lg:col-span-6 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto ${
             mobileTab === "preview" ? "flex" : "hidden lg:flex"
           }`}
         >
-          <div className="mb-4 flex w-full max-w-[500px] items-center justify-between">
-            <span className="text-xs font-medium text-[#161815]">
-              Nirma Project / Case Study Cover
-            </span>
-            <span className="font-mono text-[11px] text-[#5A6156]">
-              A4 · Live Preview
-            </span>
+          <div className="mb-4 flex w-full max-w-[540px] flex-wrap items-center justify-between gap-2">
+            <div className="flex border border-[#DFDDD4] bg-white p-0.5 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setPreviewTab("cover")}
+                className={`px-3 py-1 transition cursor-pointer ${
+                  previewTab === "cover"
+                    ? "bg-[#0B0C0B] text-white"
+                    : "text-[#5A6156] hover:text-[#161815]"
+                }`}
+              >
+                Cover Page
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewTab("body")}
+                className={`px-3 py-1 transition cursor-pointer ${
+                  previewTab === "body"
+                    ? "bg-[#0B0C0B] text-white"
+                    : "text-[#5A6156] hover:text-[#161815]"
+                }`}
+              >
+                Report Body
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewTab("pdf");
+                  void handleRefreshPdfPreview();
+                }}
+                className={`px-3 py-1 transition cursor-pointer ${
+                  previewTab === "pdf"
+                    ? "bg-[#273621] text-white"
+                    : "text-[#5A6156] hover:text-[#161815]"
+                }`}
+              >
+                Compiled PDF
+              </button>
+            </div>
+
+            {previewTab === "pdf" ? (
+              <button
+                type="button"
+                onClick={() => void handleRefreshPdfPreview()}
+                disabled={isGeneratingPreview}
+                className="inline-flex items-center gap-1 border border-[#DFDDD4] bg-white px-2.5 py-1 text-[11px] font-medium text-[#161815] hover:bg-[#FAF9F5] disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${isGeneratingPreview ? "animate-spin" : ""}`}
+                />
+                Refresh PDF
+              </button>
+            ) : (
+              <span className="font-mono text-[11px] text-[#5A6156]">
+                A4 · Live Preview
+              </span>
+            )}
           </div>
 
-          <div className="w-full max-w-[500px]">
-            <NirmaCoverPreview cover={report.cover} />
+          <div className="w-full max-w-[540px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={previewTab}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {previewTab === "cover" ? (
+                  <NirmaCoverPreview cover={report.cover} />
+                ) : previewTab === "body" ? (
+                  <ProjectReportPreview report={report} />
+                ) : (
+                  <div className="border border-[#DFDDD4] bg-white shadow-[0_24px_60px_-20px_rgba(11,12,11,0.32)]">
+                    {isGeneratingPreview ? (
+                      <div className="flex h-[680px] flex-col items-center justify-center gap-3 text-xs text-[#5A6156]">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#273621]" />
+                        <span>Compiling full Nirma Project PDF (tables &amp; diagrams)...</span>
+                      </div>
+                    ) : pdfPreviewUrl ? (
+                      <iframe
+                        src={pdfPreviewUrl}
+                        title="Compiled Nirma Project Report PDF Preview"
+                        className="h-[720px] w-full"
+                      />
+                    ) : (
+                      <div className="flex h-[520px] flex-col items-center justify-center gap-3 p-6 text-center text-xs text-[#5A6156]">
+                        <p>Click Refresh PDF to inspect all compiled pages.</p>
+                        <button
+                          type="button"
+                          onClick={() => void handleRefreshPdfPreview()}
+                          className="bg-[#0B0C0B] px-4 py-2 font-medium text-white cursor-pointer"
+                        >
+                          Compile PDF Preview
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </main>

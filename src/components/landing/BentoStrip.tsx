@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ClipboardPaste, FileDown, FileText, Wand2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
 import { SAMPLE_NIRMA_LAB } from "@/lib/presets/sampleData";
 
@@ -44,41 +45,55 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
   return (
     <div className="mx-auto grid max-w-[1320px] grid-cols-1 md:grid-cols-12">
       {/* Block 1: Warm Bone — 1-Click Sample */}
-      <div className="group flex items-center justify-between gap-4 bg-[#F3F2EC] p-7 text-[#161815] md:col-span-5 sm:p-8">
+      <div
+        onClick={onLoadSample}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onLoadSample();
+          }
+        }}
+        className="group flex cursor-pointer items-center justify-between gap-4 bg-[#F3F2EC] p-7 text-[#161815] md:col-span-5 sm:p-8"
+      >
         <div className="max-w-[235px]">
           <h2 className="text-xl font-medium leading-snug tracking-[-0.02em]">
             Preview a ready Nirma lab manual right now
           </h2>
-          <button
-            type="button"
-            onClick={onLoadSample}
-            className="mt-4 inline-flex items-center gap-1.5 border-b border-[#161815] pb-0.5 text-sm font-medium text-[#161815] transition hover:opacity-70 cursor-pointer"
-          >
+          <span className="mt-4 inline-flex items-center gap-1.5 border-b border-[#161815] pb-0.5 text-sm font-medium text-[#161815] transition group-hover:opacity-70">
             Load 3-Experiment Sample
-          </button>
+          </span>
         </div>
 
-        <div
-          onClick={onLoadSample}
-          className="hidden w-24 shrink-0 cursor-pointer rotate-3 transition-transform duration-300 group-hover:rotate-0 group-hover:-translate-y-1 sm:block"
+        <motion.div
+          whileHover={{ rotate: 0, y: -5 }}
+          transition={{ type: "spring", stiffness: 260, damping: 22 }}
+          className="hidden w-24 shrink-0 rotate-3 sm:block"
         >
           <NirmaCoverPreview cover={SAMPLE_NIRMA_LAB.cover} compact />
-        </div>
+        </motion.div>
       </div>
 
-      {/* Block 2: Pure White — Interactive Feature Rotator */}
+      {/* Block 2: Pure White — Animated Feature Rotator */}
       <div className="flex flex-col justify-between bg-white p-7 text-[#161815] md:col-span-3 sm:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white transition-transform duration-300">
-            <Icon className="h-4 w-4" />
-          </span>
-          <p
+        <AnimatePresence mode="wait">
+          <motion.div
             key={activeTick}
-            className="min-h-[60px] text-sm leading-relaxed text-[#4A4E48] transition-opacity duration-300"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-start gap-4"
           >
-            {current.text}
-          </p>
-        </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white">
+              <Icon className="h-4 w-4" />
+            </span>
+            <p className="min-h-[60px] text-sm leading-relaxed text-[#4A4E48]">
+              {current.text}
+            </p>
+          </motion.div>
+        </AnimatePresence>
 
         <div className="mt-6 flex items-center gap-2" role="tablist" aria-label="Feature highlights">
           {HIGHLIGHTS.map((item, idx) => (
@@ -87,13 +102,16 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
               type="button"
               onClick={() => setActiveTick(idx)}
               aria-label={`Show feature ${idx + 1}`}
-              className="py-1 cursor-pointer"
+              className="relative py-1.5 cursor-pointer"
             >
-              <span
-                className={`block h-1 transition-all duration-300 ${
-                  idx === activeTick ? "w-9 bg-[#0B0C0B]" : "w-7 bg-[#D8D5CB] hover:bg-[#9BA095]"
-                }`}
-              />
+              <span className="block h-1 w-8 bg-[#E4E2DA]" />
+              {idx === activeTick ? (
+                <motion.span
+                  layoutId="bento-active-bar"
+                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                  className="absolute left-0 top-1.5 h-1 w-8 bg-[#0B0C0B]"
+                />
+              ) : null}
             </button>
           ))}
         </div>
@@ -102,14 +120,14 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
       {/* Block 3: Matte Obsidian — Speed & Formats */}
       <div className="flex items-center gap-5 bg-[#0B0C0B] p-7 text-white md:col-span-4 sm:p-8">
         <div className="flex -space-x-2.5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#495E40] font-mono text-[11px] font-semibold transition-transform duration-300 hover:-translate-y-1">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#495E40] font-mono text-[11px] font-semibold">
             PDF
           </span>
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#E8E5DC] font-mono text-[10px] font-semibold text-[#0B0C0B] transition-transform duration-300 hover:-translate-y-1">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#E8E5DC] font-mono text-[10px] font-semibold text-[#0B0C0B]">
             DOCX
           </span>
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#2B3129] font-mono text-[10px] font-semibold text-white transition-transform duration-300 hover:-translate-y-1">
-            C++
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B0C0B] bg-[#2B3129] font-mono text-[10px] font-semibold text-white">
+            AI
           </span>
         </div>
 

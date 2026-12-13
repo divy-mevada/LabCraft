@@ -1,142 +1,210 @@
 "use client";
 
-import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, ClipboardPaste, Cpu, FileDown, Wand2 } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "motion/react";
 
-const WORKFLOW_STEPS = [
+const INSPECT_STEPS = [
   {
-    id: "01",
-    title: "Enter Nirma Details Once",
-    summary:
-      "Subject, course code, roll number, and faculty guide save automatically in IndexedDB.",
-    previewTitle: "COVER METADATA",
-    previewBody: `Subject: Data Structures & Algorithms
-Code:    2CS301CC24
-Student: Divy R Mevada (24BCE282)
-Guide:   Prof. Ananya Patel`,
+    num: "1",
+    tag: "PARSE & INDENT",
+    icon: Wand2,
+    headline: "Zero broken indentation.",
+    copy: "Drop .cpp, .py, .java, or .sql files in bulk. LabCraft normalizes mixed tabs, extracts leading // Aim: comments, and assigns syntax colors automatically.",
+    badge: "EXP 01 · C++ TOKENIZED",
+    codeLines: [
+      { ln: "01", text: "// Aim: Iterative Binary Search", color: "#495E40" },
+      { ln: "02", text: "int binarySearch(vector<int>& a, int x) {", color: "#1D4ED8" },
+      { ln: "03", text: "    int low = 0, high = a.size() - 1;", color: "#161815" },
+      { ln: "04", text: "    while (low <= high) {", color: "#1D4ED8" },
+      { ln: "05", text: "        int mid = low + (high - low) / 2;", color: "#161815" },
+      { ln: "06", text: "        if (a[mid] == x) return mid;", color: "#166534" },
+    ],
   },
   {
-    id: "02",
-    title: "Drop Code & Fix Indent",
-    summary:
-      "Multi-file dropzone detects language, pulls // Aim: comments, and fixes mixed tabs/spaces.",
-    previewTitle: "PARSER OUTPUT",
-    previewBody: `Detected: exp3_merge_sort.cpp -> C++
-Aim:      "Implement recursive Merge Sort"
-Indent:   Normalized 14 tabs -> clean 4 spaces`,
+    num: "2",
+    tag: "CTRL+V SCREENSHOTS",
+    icon: ClipboardPaste,
+    headline: "Paste straight from Snipping Tool.",
+    copy: "Press Ctrl+V directly inside any experiment or report section. Images resize to print-optimal 1400px JPEG and persist safely in IndexedDB without crashing localStorage.",
+    badge: "IMAGE PIPELINE · COMPRESSED",
+    codeLines: [
+      { ln: "IN", text: "clipboard_capture.png   1.94 MB (2560×1440)", color: "#5A6156" },
+      { ln: "->", text: "canvas.toDataURL('image/jpeg', 0.82)", color: "#1D4ED8" },
+      { ln: "OK", text: "Saved to IndexedDB      138 KB (-92%)", color: "#166534" },
+      { ln: "PDF", text: "wrap={false} keeps figure intact across pages", color: "#161815" },
+    ],
   },
   {
-    id: "03",
-    title: "Paste Output Screenshots",
-    summary:
-      "Hit Ctrl+V straight from Snipping Tool—images auto-resize and compress in your browser.",
-    previewTitle: "IMAGE PIPELINE",
-    previewBody: `Pasted:   terminal_output.png (1.9 MB)
-Resized:  1400px max width · JPEG 82%
-Result:   138 KB stored safely in IndexedDB`,
+    num: "3",
+    tag: "AI REPORT ENGINE",
+    icon: Cpu,
+    headline: "GitHub to multi-page technical report.",
+    copy: "Fetch any public GitHub repository or paste your AI chat. Generates Abstract, Problem Statement, Architecture Flow Diagram PNG, and evaluation tables ready for editing.",
+    badge: "GITHUB + GEMINI SYNTHESIS",
+    codeLines: [
+      { ln: "REPO", text: "Fetched README, tree & 7 key source files", color: "#495E40" },
+      { ln: "DIAG", text: "Rendered 5-stage System Architecture PNG", color: "#1D4ED8" },
+      { ln: "TBL1", text: "Tech Stack Matrix (Component | Role)", color: "#161815" },
+      { ln: "TBL2", text: "Test & Validation Cases (TC-01..TC-05)", color: "#166534" },
+    ],
   },
   {
-    id: "04",
-    title: "Export PDF or Word (.docx)",
-    summary:
-      "Download a print-ready A4 PDF or an editable MS Word document sharing the exact Nirma cover.",
-    previewTitle: "DUAL EXPORT",
-    previewBody: `2CS301CC24_24BCE282_LabFile.pdf  [Ready]
-2CS301CC24_24BCE282_LabFile.docx [Ready]
-Pages: Cover + Index + 8 Practicals`,
+    num: "4",
+    tag: "DUAL EXPORT",
+    icon: FileDown,
+    headline: "Print-ready PDF & editable Word.",
+    copy: "Download an exact A4 PDF compiled right in your browser alongside an editable .docx file with native double-line page borders and shaded Consolas code blocks.",
+    badge: "READY IN < 10 SECONDS",
+    codeLines: [
+      { ln: "PDF", text: "2CS301CC24_24BCE282_LabFile.pdf    [300 DPI]", color: "#166534" },
+      { ln: "DOCX", text: "2CS301CC24_24BCE282_LabFile.docx   [Word]", color: "#1D4ED8" },
+      { ln: "PAGE", text: "Cover + Index + Practicals + Running Footers", color: "#161815" },
+    ],
   },
 ];
 
 export function InteractiveWorkflow() {
-  const [selected, setSelected] = useState(0);
-  const activeStep = WORKFLOW_STEPS[selected];
+  const trackRef = useRef<HTMLElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const idx = Math.min(
+      INSPECT_STEPS.length - 1,
+      Math.max(0, Math.floor(latest * INSPECT_STEPS.length * 0.999))
+    );
+    setActiveIndex((prev) => (prev === idx ? prev : idx));
+  });
+
+  const current = INSPECT_STEPS[activeIndex];
+  const Icon = current.icon;
 
   return (
     <section
       id="workflow"
-      className="border-t border-[#DFDDD4] bg-white px-6 py-16 sm:px-10 sm:py-20"
+      ref={trackRef}
+      className="relative bg-[#F3F2EC] text-[#161815] lg:h-[260vh]"
     >
-      <div className="mx-auto max-w-[1320px]">
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5A6156]">
-              10-Second Pipeline
-            </p>
-            <h2 className="mt-2 text-3xl font-medium tracking-[-0.03em]">
-              Click any step to inspect what happens.
+      <div className="px-6 py-20 sm:px-10 lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:items-center lg:py-16">
+        <div className="mx-auto w-full max-w-[1320px]">
+          {/* Oversized Section Header */}
+          <div className="mb-12 text-center">
+            <h2 className="text-[40px] font-semibold uppercase leading-[0.95] tracking-[-0.04em] text-[#0B0C0B] sm:text-[60px] lg:text-[72px]">
+              Verify
+              <br />
+              Everything
             </h2>
+            <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-[#4A4E48]">
+              ON-DEVICE. NO GUESSWORK.
+            </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 bg-[#F3F2EC] px-3.5 py-2 text-xs font-medium text-[#273621]">
-            <ShieldCheck className="h-4 w-4" />
-            100% Client-Side for Lab Files
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Interactive Step List */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-            {WORKFLOW_STEPS.map((step, index) => {
-              const isSelected = index === selected;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => setSelected(index)}
-                  onMouseEnter={() => setSelected(index)}
-                  className={`flex flex-col justify-between border p-5 text-left transition-all duration-300 cursor-pointer ${
-                    isSelected
-                      ? "border-[#0B0C0B] bg-[#F3F2EC] -translate-y-0.5 shadow-sm"
-                      : "border-[#DFDDD4] bg-white hover:border-[#9BA095]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-[#5A6156]">
-                      STEP {step.id}
-                    </span>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            {/* Left: 4 Step Pills */}
+            <div className="flex flex-wrap gap-2.5 lg:col-span-3 lg:flex-col lg:items-start">
+              {INSPECT_STEPS.map((step, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`inline-flex items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.08em] transition-all cursor-pointer ${
+                      isActive
+                        ? "border-[#0B0C0B] bg-[#0B0C0B] text-white shadow-md"
+                        : "border-[#C9C6BC] bg-white text-[#4A4E48] hover:border-[#0B0C0B] hover:text-[#161815]"
+                    }`}
+                  >
                     <span
-                      className={`h-2 w-2 rounded-full transition ${
-                        isSelected ? "bg-[#273621]" : "bg-[#DFDDD4]"
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                        isActive
+                          ? "bg-[#C7D9B7] text-[#0B0C0B]"
+                          : "bg-[#EAE8E0] text-[#161815]"
                       }`}
-                    />
-                  </div>
-                  <div className="mt-4">
-                    <h3 className="text-base font-medium text-[#161815]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#5A6156]">
-                      {step.summary}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Live Step Inspector Terminal */}
-          <div className="flex flex-col justify-between bg-[#0B0C0B] p-6 text-white lg:col-span-5 sm:p-8">
-            <div>
-              <div className="flex items-center justify-between border-b border-white/15 pb-3 font-mono text-[11px] text-white/60">
-                <span>{activeStep.previewTitle}</span>
-                <span>STEP {activeStep.id} / 04</span>
-              </div>
-              <pre
-                key={activeStep.id}
-                className="mt-5 overflow-x-auto font-mono text-xs leading-7 text-[#C7D9B7]"
-              >
-                {activeStep.previewBody}
-              </pre>
+                    >
+                      {step.num}
+                    </span>
+                    {step.tag}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="mt-8 flex items-center gap-2">
-              {WORKFLOW_STEPS.map((step, index) => (
-                <span
-                  key={step.id}
-                  className={`h-1 transition-all duration-300 ${
-                    index === selected ? "w-10 bg-[#C7D9B7]" : "w-5 bg-white/20"
-                  }`}
-                />
-              ))}
+            {/* Center: High-Contrast Live Visual Sheet */}
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto max-w-[540px] border border-[#C9C6BC] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(11,12,11,0.22)] sm:p-8">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={current.num}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="flex items-center justify-between border-b border-[#DFDDD4] pb-3">
+                      <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#273621]">
+                        <Icon className="h-4 w-4" />
+                        {current.badge}
+                      </span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#273621] text-white">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+
+                    <div className="mt-5 space-y-2 border border-[#DFDDD4] bg-[#FAF9F6] p-4 font-mono text-xs leading-relaxed">
+                      {current.codeLines.map((line) => (
+                        <div key={line.ln} className="flex gap-3">
+                          <span className="w-10 shrink-0 select-none text-right text-[#848A80]">
+                            {line.ln}
+                          </span>
+                          <span
+                            className="break-all"
+                            style={{ color: line.color }}
+                          >
+                            {line.text}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between font-mono text-[11px] text-[#5A6156]">
+                      <span>STEP 0{current.num} / 04</span>
+                      <span>A4 PRINT-READY OUTPUT</span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Right: Step Narrative */}
+            <div className="lg:col-span-3">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={current.num}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="border-l-2 border-[#0B0C0B] pl-5"
+                >
+                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#0B0C0B]">
+                    {current.headline}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4A4E48]">
+                    {current.copy}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>

@@ -97,6 +97,22 @@ export function buildLabExportFilename(
   return `${course}_${roll}_LabFile.${ext}`;
 }
 
+/**
+ * Builds a clean academic download filename for Project / Case Study reports.
+ */
+export function buildProjectExportFilename(
+  cover: NirmaCoverMetadata,
+  ext: "pdf" | "docx"
+): string {
+  const title =
+    sanitizeSlug(cover.reportTitle) ||
+    sanitizeSlug(cover.courseCode) ||
+    sanitizeSlug(cover.subjectName) ||
+    "ProjectReport";
+  const roll = sanitizeSlug(cover.students[0]?.rollNumber) || "Nirma";
+  return `${title.slice(0, 36)}_${roll}_Report.${ext}`;
+}
+
 function sanitizeSlug(value?: string): string {
   if (!value) return "";
   return value

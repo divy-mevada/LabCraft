@@ -5,7 +5,16 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { SAMPLE_NIRMA_PROJECT } from "@/lib/presets/sampleData";
 import { idbStorage } from "@/store/idbStorage";
 import { DEFAULT_COVER_METADATA, type NirmaCoverMetadata, type StudentMember } from "@/types/cover";
-import type { ProjectModule, ProjectReport, ProjectSections, ProjectSourceInput } from "@/types/project";
+import type { OutputImage } from "@/types/lab";
+import {
+  DEFAULT_PROJECT_TEMPLATE_OPTIONS,
+  type ProjectModule,
+  type ProjectReport,
+  type ProjectSections,
+  type ProjectSourceInput,
+  type ProjectTable,
+  type ProjectTemplateOptions,
+} from "@/types/project";
 
 interface ProjectStoreState {
   report: ProjectReport;
@@ -15,11 +24,22 @@ interface ProjectStoreState {
   addStudent: () => void;
   updateStudent: (id: string, patch: Partial<StudentMember>) => void;
   removeStudent: (id: string) => void;
+  updateTemplateOptions: (patch: Partial<ProjectTemplateOptions>) => void;
   updateSources: (patch: Partial<ProjectSourceInput>) => void;
   updateSections: (patch: Partial<ProjectSections>) => void;
+  applySynthesizedReport: (
+    sections: Omit<ProjectSections, "screenshots">,
+    suggestedTitle?: string
+  ) => void;
   updateModule: (id: string, patch: Partial<ProjectModule>) => void;
   addModule: () => void;
   removeModule: (id: string) => void;
+  addTable: () => void;
+  updateTable: (id: string, patch: Partial<ProjectTable>) => void;
+  removeTable: (id: string) => void;
+  addScreenshot: (image: OutputImage) => void;
+  updateScreenshotCaption: (imageId: string, caption: string) => void;
+  removeScreenshot: (imageId: string) => void;
   loadSampleProject: () => void;
   resetProject: () => void;
 }
@@ -32,21 +52,27 @@ const createBlankProject = (): ProjectReport => ({
   },
   sources: {
     githubUrl: "",
+    fetchedRepoSummary: "",
     chatTranscript: "",
+    uploadedFilesText: "",
     extraNotes: "",
   },
   sections: {
     abstract: "",
+    introduction: "",
     problemStatement: "",
     objectives: [""],
     systemArchitecture: "",
+    architectureFlow: [],
     techStack: [],
+    tables: [],
     modules: [],
     resultsAndDiscussion: "",
     screenshots: [],
     conclusionAndFutureScope: "",
     references: [],
   },
+  templateOptions: { ...DEFAULT_PROJECT_TEMPLATE_OPTIONS },
   updatedAt: Date.now(),
 });
 
@@ -122,6 +148,19 @@ export const useProjectStore = create<ProjectStoreState>()(
           },
         })),
 
+      updateTemplateOptions: (patch) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            templateOptions: {
+              ...DEFAULT_PROJECT_TEMPLATE_OPTIONS,
+              ...(state.report.templateOptions ?? {}),
+              ...patch,
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
       updateSections: (patch) =>
         set((state) => ({
           report: {
@@ -171,6 +210,108 @@ export const useProjectStore = create<ProjectStoreState>()(
             sections: {
               ...state.report.sections,
               modules: state.report.sections.modules.filter((m) => m.id !== id),
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      addTable: () =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              tables: [
+                ...(state.report.sections.tables ?? []),
+                {
+                  id: `tbl-${crypto.randomUUID()}`,
+                  title: "New Specification / Comparison Table",
+                  headers: ["Column 1", "Column 2", "Column 3"],
+                  rows: [["Item A", "Detail", "Status"]],
+                },
+              ],
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      updateTable: (id, patch) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              tables: (state.report.sections.tables ?? []).map((t) =>
+                t.id === id ? { ...t, ...patch } : t
+              ),
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      removeTable: (id) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              tables: (state.report.sections.tables ?? []).filter((t) => t.id !== id),
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      applySynthesizedReport: (generated, suggestedTitle) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            cover:
+              !state.report.cover.reportTitle.trim() && suggestedTitle?.trim()
+                ? { ...state.report.cover, reportTitle: suggestedTitle.trim() }
+                : state.report.cover,
+            sections: {
+              ...generated,
+              screenshots: state.report.sections.screenshots,
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      addScreenshot: (image) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              screenshots: [...state.report.sections.screenshots, image],
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      updateScreenshotCaption: (imageId, caption) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              screenshots: state.report.sections.screenshots.map((img) =>
+                img.id === imageId ? { ...img, caption } : img
+              ),
+            },
+            updatedAt: Date.now(),
+          },
+        })),
+
+      removeScreenshot: (imageId) =>
+        set((state) => ({
+          report: {
+            ...state.report,
+            sections: {
+              ...state.report.sections,
+              screenshots: state.report.sections.screenshots.filter(
+                (img) => img.id !== imageId
+              ),
             },
             updatedAt: Date.now(),
           },

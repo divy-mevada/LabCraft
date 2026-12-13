@@ -21,8 +21,17 @@
   --font-serif: var(--font-serif-academic), "Times New Roman", Georgia, serif;
 }
 
-html {
-  scroll-behavior: smooth;
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 .hero-atmosphere {
@@ -36,26 +45,4 @@ html {
   background-color: #e9e7df;
   background-image: radial-gradient(#d3d0c5 1px, transparent 1px);
   background-size: 18px 18px;
-}
-
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-.animate-float-gentle {
-  animation: floatGentle 6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .animate-float-gentle {
-    animation: none;
-  }
 }

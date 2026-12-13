@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
 import { SAMPLE_NIRMA_LAB } from "@/lib/presets/sampleData";
 
@@ -12,9 +13,18 @@ const LAYER_META: { id: ShowcaseLayer; label: string }[] = [
   { id: "output", label: "03 Output" },
 ];
 
+const SPRING_TRANSITION = {
+  type: "spring" as const,
+  stiffness: 260,
+  damping: 25,
+};
+
 export function HeroShowcase() {
   const [activeLayer, setActiveLayer] = useState<ShowcaseLayer>("cover");
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  const { scrollY } = useScroll();
+  const scrollParallaxY = useTransform(scrollY, [0, 500], [0, 36]);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -29,7 +39,8 @@ export function HeroShowcase() {
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
 
   return (
-    <div
+    <motion.div
+      style={{ y: scrollParallaxY }}
       onMouseMove={handleMouseMove}
       onMouseLeave={resetTilt}
       className="relative mx-auto w-full max-w-[430px] select-none"
@@ -43,35 +54,44 @@ export function HeroShowcase() {
               key={item.id}
               type="button"
               onClick={() => setActiveLayer(item.id)}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] transition cursor-pointer ${
-                active
-                  ? "bg-[#0B0C0B] text-white shadow-sm"
-                  : "border border-white/25 bg-white/10 text-white/80 hover:bg-white/20"
+              className={`relative rounded-full px-3 py-1 font-mono text-[11px] transition cursor-pointer ${
+                active ? "text-white" : "text-white/75 hover:text-white"
               }`}
             >
-              {item.label}
+              {active ? (
+                <motion.span
+                  layoutId="hero-layer-pill"
+                  transition={SPRING_TRANSITION}
+                  className="absolute inset-0 rounded-full bg-[#0B0C0B] shadow-sm"
+                />
+              ) : (
+                <span className="absolute inset-0 rounded-full border border-white/20 bg-white/10" />
+              )}
+              <span className="relative z-10">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Tactile 3D Stack */}
-      <div
-        className="relative min-h-[385px] transition-transform duration-300 ease-out"
-        style={{
-          transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-        }}
+      {/* Tactile Spring Stack */}
+      <motion.div
+        animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
+        transition={{ type: "spring", stiffness: 220, damping: 24 }}
+        style={{ transformPerspective: 950 }}
+        className="relative min-h-[385px]"
       >
         {/* Code Card */}
-        <div
+        <motion.div
           onClick={() => setActiveLayer("code")}
-          className={`absolute left-0 top-6 w-[84%] cursor-pointer border border-white/20 bg-[#131812] p-4 font-mono text-[11px] leading-relaxed text-[#D9E3D0] shadow-2xl transition-all duration-500 ${
+          animate={
             activeLayer === "code"
-              ? "z-30 translate-x-6 -translate-y-4 rotate-0 scale-100"
+              ? { x: 24, y: -14, rotate: 0, scale: 1, opacity: 1, zIndex: 30 }
               : activeLayer === "output"
-              ? "z-10 -translate-x-2 translate-y-4 -rotate-6 scale-[0.94] opacity-75"
-              : "z-10 -translate-x-2 translate-y-2 -rotate-6 scale-[0.95] opacity-90 hover:opacity-100"
-          }`}
+              ? { x: -8, y: 16, rotate: -6, scale: 0.94, opacity: 0.72, zIndex: 10 }
+              : { x: -8, y: 8, rotate: -6, scale: 0.95, opacity: 0.9, zIndex: 10 }
+          }
+          transition={SPRING_TRANSITION}
+          className="absolute left-0 top-6 w-[84%] cursor-pointer border border-white/20 bg-[#131812] p-4 font-mono text-[11px] leading-relaxed text-[#D9E3D0] shadow-2xl"
         >
           <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2 text-[10px] text-white/55">
             <span>exp1_binary_search.cpp</span>
@@ -95,16 +115,18 @@ export function HeroShowcase() {
               {"  return -1;\n}"}
             </code>
           </pre>
-        </div>
+        </motion.div>
 
         {/* Output Card */}
-        <div
+        <motion.div
           onClick={() => setActiveLayer("output")}
-          className={`absolute bottom-2 left-3 w-[82%] cursor-pointer border border-[#DFDDD4] bg-[#FAF9F5] p-4 text-[#161815] shadow-2xl transition-all duration-500 ${
+          animate={
             activeLayer === "output"
-              ? "z-30 translate-x-7 -translate-y-8 rotate-0 scale-100"
-              : "z-10 translate-x-1 translate-y-3 rotate-3 scale-[0.93] opacity-80 hover:opacity-100"
-          }`}
+              ? { x: 26, y: -28, rotate: 0, scale: 1, opacity: 1, zIndex: 30 }
+              : { x: 4, y: 12, rotate: 3, scale: 0.93, opacity: 0.82, zIndex: 12 }
+          }
+          transition={SPRING_TRANSITION}
+          className="absolute bottom-2 left-3 w-[82%] cursor-pointer border border-[#DFDDD4] bg-[#FAF9F5] p-4 text-[#161815] shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-[#DFDDD4] pb-2 font-mono text-[10px] text-[#5A6156]">
             <span>PRACTICAL 01 · OUTPUT</span>
@@ -120,20 +142,23 @@ export function HeroShowcase() {
               <p>Element 48 found at index: 3</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Nirma Cover Sheet */}
-        <div
+        <motion.div
           onClick={() => setActiveLayer("cover")}
-          className={`animate-float-gentle relative ml-auto w-[76%] cursor-pointer transition-all duration-500 ${
+          animate={
             activeLayer === "cover"
-              ? "z-30 translate-x-0 translate-y-0 rotate-2 scale-100"
-              : "z-20 translate-x-4 translate-y-4 rotate-6 scale-[0.91] opacity-80 hover:opacity-100"
-          }`}
+              ? { x: 0, y: 0, rotate: 2, scale: 1, opacity: 1, zIndex: 30 }
+              : { x: 16, y: 16, rotate: 6, scale: 0.9, opacity: 0.82, zIndex: 20 }
+          }
+          whileHover={{ y: -4 }}
+          transition={SPRING_TRANSITION}
+          className="relative ml-auto w-[76%] cursor-pointer"
         >
           <NirmaCoverPreview cover={SAMPLE_NIRMA_LAB.cover} compact />
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 }

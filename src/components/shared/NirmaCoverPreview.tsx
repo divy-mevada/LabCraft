@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NirmaCoverMetadata } from "@/types/cover";
 
 interface NirmaCoverPreviewProps {
@@ -13,9 +13,17 @@ interface NirmaCoverPreviewProps {
  */
 export function NirmaCoverPreview({ cover, compact = false }: NirmaCoverPreviewProps) {
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const logoSrc = cover.logoDataUrl || "/assets/nirma-logo.jpg";
   const logoLoadFailed = failedLogoSrc === logoSrc;
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) {
+      setFailedLogoSrc(logoSrc);
+    }
+  }, [logoSrc]);
   const filledStudents = cover.students.filter(
     (s) => s.name.trim() || s.rollNumber.trim()
   );
@@ -144,6 +152,7 @@ export function NirmaCoverPreview({ cover, compact = false }: NirmaCoverPreviewP
             {!logoLoadFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
+                ref={imgRef}
                 src={logoSrc}
                 alt="Nirma University Institute of Technology"
                 onError={() => setFailedLogoSrc(logoSrc)}

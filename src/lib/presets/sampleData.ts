@@ -133,6 +133,8 @@ export const SAMPLE_NIRMA_PROJECT: ProjectReport = {
   sections: {
     abstract:
       "This case study examines the 1986 Chernobyl nuclear accident at Reactor No. 4 in Pripyat, Ukraine, focusing on engineering design flaws in the RBMK-1000 reactor, human-factor errors during the safety test, immediate radiological fallout, and long-term environmental remediation policies.",
+    introduction:
+      "On April 26, 1986, Reactor No. 4 at the Chernobyl Nuclear Power Plant experienced an uncontrolled power surge during a late-night turbine rundown test. Understanding the interaction between reactor physics, operator decision-making, and emergency containment provides critical lessons for modern safety-critical engineering.",
     problemStatement:
       "Evaluate how positive void coefficient characteristics combined with disabled emergency cooling protocols led to a catastrophic thermal explosion, and summarize modern nuclear containment safeguards.",
     objectives: [
@@ -142,7 +144,25 @@ export const SAMPLE_NIRMA_PROJECT: ProjectReport = {
     ],
     systemArchitecture:
       "RBMK-1000 graphite-moderated, water-cooled channel reactor comparison against modern pressurized water reactor (PWR) negative void feedback loops and passive containment domes.",
+    architectureFlow: [
+      { id: "af1", label: "Turbine Test Initiation", detail: "Power lowered to 200 MWt" },
+      { id: "af2", label: "Xenon Poisoning & Rod Removal", detail: "Manual control override" },
+      { id: "af3", label: "AZ-5 Emergency SCRAM", detail: "Graphite tips displace water" },
+      { id: "af4", label: "Thermal Steam Explosion", detail: "Containment breach & fallout" },
+    ],
     techStack: ["Nuclear Safety Analysis", "Radiological Mapping", "Containment Engineering"],
+    tables: [
+      {
+        id: "tbl-1",
+        title: "Comparison of RBMK-1000 vs Modern Generation III+ Reactor Safeguards",
+        headers: ["Design Parameter", "RBMK-1000 (1986)", "Modern PWR (Gen III+)"],
+        rows: [
+          ["Void Coefficient", "Positive at low power", "Strictly negative"],
+          ["Containment Dome", "No full pressure dome", "Reinforced double concrete"],
+          ["SCRAM Tip Material", "Graphite displacer tips", "Boron carbide absorber"],
+        ],
+      },
+    ],
     modules: [
       {
         id: "m1",

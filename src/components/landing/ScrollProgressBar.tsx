@@ -1,43 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
 
 /**
- * Thin top scroll progress indicator for the landing page.
+ * Spring-damped top scroll progress bar powered by Motion.
  */
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    let rafId = 0;
-
-    const update = () => {
-      const scrollTop = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
-      setProgress(pct);
-    };
-
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   return (
-    <div className="pointer-events-none fixed left-0 top-0 z-50 h-[2.5px] w-full bg-transparent">
-      <div
-        className="h-full bg-[#273621] transition-[width] duration-75 ease-out"
-        style={{ width: `${progress}%` }}
-      />
-    </div>
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="pointer-events-none fixed left-0 top-0 z-50 h-[2.5px] w-full origin-left bg-[#273621]"
+    />
   );
 }
