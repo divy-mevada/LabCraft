@@ -31,9 +31,9 @@ export const DEFAULT_COVER_METADATA: NirmaCoverMetadata = {
   reportTitle: "",
   students: [{ id: "student-1", name: "", rollNumber: "" }],
   facultyGuide: "",
-  instituteName: "INSTITUTE OF TECHNOLOGY",
-  universityName: "NIRMA UNIVERSITY",
-  locationLine: "AHMEDABAD – 382481",
+  instituteName: "DEPARTMENT OF COMPUTER SCIENCE",
+  universityName: "INSTITUTE OF ENGINEERING",
+  locationLine: "CAMPUS · ACADEMIC YEAR 2026",
   monthYear: new Intl.DateTimeFormat("en-US", {
     month: "long",
     year: "numeric",

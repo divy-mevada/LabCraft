@@ -1,4 +1,5 @@
 import type { NirmaCoverMetadata } from "@/types/cover";
+import type { LabProject } from "@/types/lab";
 
 export interface ResolvedImageAsset {
   dataUrl: string;
@@ -86,15 +87,29 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
- * Builds a clean academic download filename (e.g., 2CS301CC24_24BCE282_LabFile.pdf).
+ * Builds practical lab download filename in "{rollnum}_prac{no}_{subject}.{ext}" format.
  */
 export function buildLabExportFilename(
-  cover: NirmaCoverMetadata,
+  project: LabProject,
   ext: "pdf" | "docx"
 ): string {
-  const course = sanitizeSlug(cover.courseCode) || sanitizeSlug(cover.subjectName) || "LabManual";
-  const roll = sanitizeSlug(cover.students[0]?.rollNumber) || "Nirma";
-  return `${course}_${roll}_LabFile.${ext}`;
+  const { cover, practicals } = project;
+  const rollnum = sanitizeSlug(cover.students[0]?.rollNumber) || "student";
+  const subject =
+    sanitizeSlug(cover.subjectName) ||
+    sanitizeSlug(cover.courseCode) ||
+    "subject";
+
+  let pracNo = "0";
+  if (practicals.length === 1) {
+    pracNo = String(practicals[0].order);
+  } else if (practicals.length > 1) {
+    const first = practicals[0].order;
+    const last = practicals[practicals.length - 1].order;
+    pracNo = `${first}-${last}`;
+  }
+
+  return `${rollnum}_prac${pracNo}_${subject}.${ext}`;
 }
 
 /**
@@ -109,7 +124,7 @@ export function buildProjectExportFilename(
     sanitizeSlug(cover.courseCode) ||
     sanitizeSlug(cover.subjectName) ||
     "ProjectReport";
-  const roll = sanitizeSlug(cover.students[0]?.rollNumber) || "Nirma";
+  const roll = sanitizeSlug(cover.students[0]?.rollNumber) || "student";
   return `${title.slice(0, 36)}_${roll}_Report.${ext}`;
 }
 

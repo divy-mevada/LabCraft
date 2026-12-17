@@ -3,7 +3,7 @@
 import { useState, type MouseEvent } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
-import { SAMPLE_NIRMA_LAB } from "@/lib/presets/sampleData";
+import { SHOWCASE_UNIVERSAL_COVER } from "@/lib/presets/sampleData";
 
 type ShowcaseLayer = "cover" | "code" | "output";
 
@@ -154,9 +154,9 @@ export function HeroShowcase() {
           }
           whileHover={{ y: -4 }}
           transition={SPRING_TRANSITION}
-          className="relative ml-auto w-[76%] cursor-pointer"
+          className="relative ml-auto w-[76%] cursor-pointer transform-gpu will-change-transform"
         >
-          <NirmaCoverPreview cover={SAMPLE_NIRMA_LAB.cover} compact />
+          <NirmaCoverPreview cover={SHOWCASE_UNIVERSAL_COVER} compact />
         </motion.div>
       </motion.div>
     </motion.div>

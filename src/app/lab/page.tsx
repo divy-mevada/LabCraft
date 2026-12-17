@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Eye, Layers, Loader2, PenLine, RefreshCw, Share2, X } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Eye, Layers, LayoutTemplate, Loader2, PenLine, RefreshCw, Share2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { BulkDropzone } from "@/components/lab/BulkDropzone";
 import { LabSheetPreview } from "@/components/lab/LabSheetPreview";
@@ -9,10 +10,15 @@ import { PracticalEditor } from "@/components/lab/PracticalEditor";
 import { PracticalQueue } from "@/components/lab/PracticalQueue";
 import { NirmaCoverForm } from "@/components/shared/NirmaCoverForm";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
+import { ProfileSettingsModal } from "@/components/shared/ProfileSettingsModal";
 import { StudioHeader } from "@/components/shared/StudioHeader";
+import { TemplateHubModal } from "@/components/templates/TemplateHubModal";
+import { useAuthAndTemplates } from "@/hooks/useAuthAndTemplates";
 import { buildLabExportFilename, triggerBlobDownload } from "@/lib/export/exportHelpers";
 import { LANGUAGE_LABELS } from "@/lib/parser/codeParser";
 import { useLabStore } from "@/store/useLabStore";
+import { useTemplateStore } from "@/store/useTemplateStore";
+import type { UserTemplate } from "@/types/template";
 
 type PreviewTab = "cover" | "index" | "practical" | "pdf";
 
@@ -47,7 +53,19 @@ export default function LabStudioPage() {
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showShareBanner, setShowShareBanner] = useState(false);
+  const [showTemplatesModal, setShowTemplatesModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const { profile, setProfile, signOut } = useAuthAndTemplates();
+  const savedTemplates = useTemplateStore((s) => s.templates);
+
+  const applyTemplateToLab = (tpl: UserTemplate) => {
+    updateCover(structuredClone(tpl.cover));
+    if (tpl.options.labOptions) {
+      updateTemplateOptions(tpl.options.labOptions);
+    }
+  };
 
   const activePractical =
     project.practicals.find((p) => p.id === activePracticalId) ??
@@ -96,7 +114,7 @@ export default function LabStudioPage() {
     setExportingFormat("pdf");
     try {
       const blob = await buildPdfBlob();
-      const filename = buildLabExportFilename(project.cover, "pdf");
+      const filename = buildLabExportFilename(project, "pdf");
       triggerBlobDownload(blob, filename);
 
       const nextUrl = URL.createObjectURL(blob);
@@ -124,7 +142,7 @@ export default function LabStudioPage() {
     try {
       const { generateLabDocxBlob } = await import("@/lib/docx/generateLabDocx");
       const blob = await generateLabDocxBlob(project);
-      const filename = buildLabExportFilename(project.cover, "docx");
+      const filename = buildLabExportFilename(project, "docx");
       triggerBlobDownload(blob, filename);
       setShowShareBanner(true);
       showNotice(`Downloaded ${filename}`);
@@ -147,9 +165,13 @@ export default function LabStudioPage() {
         courseCode={project.cover.courseCode}
         hasHydrated={hasHydrated}
         exportingFormat={exportingFormat}
+        templateCount={savedTemplates.length}
+        profile={profile}
+        onOpenTemplates={() => setShowTemplatesModal(true)}
+        onOpenProfile={() => setShowProfileModal(true)}
         onLoadSample={() => {
           loadSampleLab();
-          showNotice("Loaded 3-experiment Nirma Data Structures sample.");
+          showNotice("Loaded 3-experiment Data Structures sample.");
         }}
         onReset={() => {
           resetLab();
@@ -158,6 +180,44 @@ export default function LabStudioPage() {
         onExportPdf={handleExportPdf}
         onExportDocx={handleExportDocx}
       />
+
+      <TemplateHubModal
+        open={showTemplatesModal}
+        currentMode="lab"
+        currentCover={project.cover}
+        currentOptions={{ labOptions: project.templateOptions }}
+        profile={profile}
+        onClose={() => setShowTemplatesModal(false)}
+        onApplyTemplate={applyTemplateToLab}
+        onNotice={showNotice}
+      />
+
+      {profile ? (
+        <ProfileSettingsModal
+          open={showProfileModal}
+          profile={profile}
+          onClose={() => setShowProfileModal(false)}
+          onProfileSaved={setProfile}
+          onApplyToCover={(p) => {
+            updateCover({
+              instituteName: p.department || project.cover.instituteName,
+              universityName: p.universityName || project.cover.universityName,
+              locationLine: p.cityLine || project.cover.locationLine,
+              students: [
+                {
+                  id: project.cover.students[0]?.id || "student-1",
+                  name: p.fullName || project.cover.students[0]?.name || "",
+                  rollNumber:
+                    p.rollNumber || project.cover.students[0]?.rollNumber || "",
+                },
+                ...project.cover.students.slice(1),
+              ],
+            });
+          }}
+          onSignOut={signOut}
+          onNotice={showNotice}
+        />
+      ) : null}
 
       {toast ? (
         <div className="fixed bottom-5 right-5 z-50 border border-[#273621] bg-[#0B0C0B] px-4 py-2.5 text-xs font-medium text-white shadow-lg">
@@ -231,6 +291,54 @@ export default function LabStudioPage() {
             mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
+          {/* Quick Templates Bar */}
+          <section className="flex flex-wrap items-center justify-between gap-2 border border-[#DFDDD4] bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#5A6156]">
+                <LayoutTemplate className="h-3.5 w-3.5 text-[#273621]" />
+                Your Templates:
+              </span>
+              {!profile ? (
+                <span className="text-xs text-[#5A6156]">
+                  Sign in to save, import &amp; share templates
+                </span>
+              ) : savedTemplates.length === 0 ? (
+                <span className="text-xs text-[#848A80]">None saved yet</span>
+              ) : (
+                savedTemplates.slice(0, 3).map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => {
+                      applyTemplateToLab(tpl);
+                      showNotice(`Applied template "${tpl.name}".`);
+                    }}
+                    className="border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B] hover:bg-[#F3F2EC] cursor-pointer"
+                  >
+                    {tpl.name}
+                  </button>
+                ))
+              )}
+            </div>
+
+            {!profile ? (
+              <Link
+                href="/login?next=/lab"
+                className="text-xs font-medium text-[#273621] underline underline-offset-4 hover:opacity-75"
+              >
+                Sign in to unlock
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowTemplatesModal(true)}
+                className="text-xs font-medium text-[#273621] underline underline-offset-4 hover:opacity-75 cursor-pointer"
+              >
+                Create / Import / Manage
+              </button>
+            )}
+          </section>
+
           <NirmaCoverForm
             cover={project.cover}
             onUpdateCover={updateCover}

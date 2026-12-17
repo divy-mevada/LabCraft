@@ -161,21 +161,32 @@ export function NirmaCoverPreview({ cover, compact = false }: NirmaCoverPreviewP
                 }`}
               />
             ) : (
-              <div
-                className={`border border-[#d8c492] bg-[#f1dfb1] text-[#1f2937] ${
-                  compact ? "px-2.5 py-1" : "px-4 py-2"
-                }`}
-              >
-                <p className={`font-bold tracking-wider ${compact ? "text-[8px]" : "text-[13px]"}`}>
-                  NIRMA UNIVERSITY
-                </p>
-                <p
-                  className={`bg-[#c81e1e] text-white font-sans font-semibold tracking-wide mt-0.5 ${
-                    compact ? "text-[5.5px] px-1" : "text-[8.5px] px-2 py-0.5"
+              <div className="flex flex-col items-center">
+                <svg
+                  viewBox="0 0 64 64"
+                  fill="none"
+                  className={compact ? "h-8 w-8 text-[#273621]" : "h-12 w-12 text-[#273621]"}
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M32 6L54 14V31C54 44.5 44.5 54 32 58C19.5 54 10 44.5 10 31V14L32 6Z"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    fill="#F3F2EC"
+                  />
+                  <path
+                    d="M22 25H42M22 33H42M26 41H38"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                </svg>
+                <span
+                  className={`mt-1 border border-[#111111] px-2 py-0.5 font-sans font-semibold uppercase tracking-widest text-[#111111] ${
+                    compact ? "text-[5.5px]" : "text-[8px]"
                   }`}
                 >
-                  INSTITUTE OF TECHNOLOGY
-                </p>
+                  Academic Seal
+                </span>
               </div>
             )}
 

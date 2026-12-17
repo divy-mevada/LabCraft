@@ -78,23 +78,23 @@ export function ExplodedStackSection() {
             {/* Layer 1: Cover Sheet */}
             <motion.div
               style={{ y: layer1Y }}
-              className="z-40 w-full max-w-[340px] border border-[#D4D2C9] bg-white px-6 py-4 text-[#111111] shadow-[0_24px_48px_rgba(0,0,0,0.65)]"
+              className="z-40 w-full max-w-[340px] transform-gpu border border-[#D4D2C9] bg-white px-6 py-4 text-[#111111] shadow-xl will-change-transform"
             >
               <div className="flex items-center justify-between border-b border-[#111111] pb-2">
                 <span className="font-serif text-xs font-bold uppercase tracking-wide">
-                  Nirma / Academic Cover
+                  University Cover Sheet
                 </span>
                 <span className="font-mono text-[10px] text-[#495E40]">LAYER 01</span>
               </div>
               <p className="mt-2 font-serif text-xs text-[#333333]">
-                Double-line border · Roll No · Faculty Guide · Institute Seal
+                Double-line border · Candidate ID · Advisor · Institute Crest
               </p>
             </motion.div>
 
             {/* Layer 2: Index & Tables */}
             <motion.div
               style={{ y: layer2Y }}
-              className="z-30 w-full max-w-[360px] border border-[#495E40] bg-[#182115] px-6 py-4 text-white shadow-[0_24px_48px_rgba(0,0,0,0.6)]"
+              className="z-30 w-full max-w-[360px] transform-gpu border border-[#495E40] bg-[#182115] px-6 py-4 text-white shadow-xl will-change-transform"
             >
               <div className="flex items-center justify-between border-b border-white/15 pb-2">
                 <span className="font-mono text-xs font-medium text-[#C7D9B7]">
@@ -110,7 +110,7 @@ export function ExplodedStackSection() {
             {/* Layer 3: Code & Screenshots */}
             <motion.div
               style={{ y: layer3Y }}
-              className="z-20 w-full max-w-[380px] border border-white/20 bg-[#1B1D1A] px-6 py-4 text-white shadow-[0_24px_48px_rgba(0,0,0,0.6)]"
+              className="z-20 w-full max-w-[380px] transform-gpu border border-white/20 bg-[#1B1D1A] px-6 py-4 text-white shadow-xl will-change-transform"
             >
               <div className="flex items-center justify-between border-b border-white/15 pb-2">
                 <span className="font-mono text-xs text-[#E8E5DC]">
@@ -126,7 +126,7 @@ export function ExplodedStackSection() {
             {/* Layer 4: Dual Output */}
             <motion.div
               style={{ y: layer4Y }}
-              className="z-10 w-full max-w-[400px] border border-white/15 bg-[#273621] px-6 py-4 text-white shadow-[0_24px_48px_rgba(0,0,0,0.6)]"
+              className="z-10 w-full max-w-[400px] transform-gpu border border-white/15 bg-[#273621] px-6 py-4 text-white shadow-xl will-change-transform"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-semibold tracking-wide text-white">

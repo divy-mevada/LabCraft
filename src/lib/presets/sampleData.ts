@@ -1,5 +1,22 @@
+import type { NirmaCoverMetadata } from "@/types/cover";
 import type { LabProject } from "@/types/lab";
 import type { ProjectReport } from "@/types/project";
+
+/**
+ * Proper-noun-free universal academic cover used on the public landing page.
+ */
+export const SHOWCASE_UNIVERSAL_COVER: NirmaCoverMetadata = {
+  subjectName: "Data Structures & Algorithms",
+  courseCode: "CS-301",
+  submissionType: "LAB PRACTICAL FILE",
+  reportTitle: "Searching, Sorting & Stack Applications",
+  students: [{ id: "u1", name: "Candidate Name", rollNumber: "24CS042" }],
+  facultyGuide: "Faculty Advisor",
+  instituteName: "DEPARTMENT OF COMPUTER SCIENCE",
+  universityName: "INSTITUTE OF ENGINEERING",
+  locationLine: "ACADEMIC SESSION 2026",
+  monthYear: "December 2026",
+};
 
 export const SAMPLE_NIRMA_LAB: LabProject = {
   id: "sample-nirma-lab",

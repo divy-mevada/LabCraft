@@ -20,9 +20,9 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "LabCraft — Nirma Lab Manual & Project Report Studio",
+  title: "LabCraft — Academic Lab Manual & Technical Report Studio",
   description:
-    "Turn raw .cpp, .py, .java, and .sql files with output screenshots into print-ready Nirma University PDFs and editable Word (.docx) documents in 10 seconds.",
+    "Turn raw .cpp, .py, .java, and .sql files, terminal screenshots, and GitHub repositories into print-ready PDFs and editable Word (.docx) documents in seconds.",
 };
 
 export default function RootLayout({

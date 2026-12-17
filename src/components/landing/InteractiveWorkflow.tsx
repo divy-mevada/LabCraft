@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { Check, ClipboardPaste, Cpu, FileDown, Wand2 } from "lucide-react";
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useScroll,
@@ -62,8 +61,8 @@ const INSPECT_STEPS = [
     copy: "Download an exact A4 PDF compiled right in your browser alongside an editable .docx file with native double-line page borders and shaded Consolas code blocks.",
     badge: "READY IN < 10 SECONDS",
     codeLines: [
-      { ln: "PDF", text: "2CS301CC24_24BCE282_LabFile.pdf    [300 DPI]", color: "#166534" },
-      { ln: "DOCX", text: "2CS301CC24_24BCE282_LabFile.docx   [Word]", color: "#1D4ED8" },
+      { ln: "PDF", text: "CS301_Candidate_LabFile.pdf     [300 DPI]", color: "#166534" },
+      { ln: "DOCX", text: "CS301_Candidate_LabFile.docx    [Word]", color: "#1D4ED8" },
       { ln: "PAGE", text: "Cover + Index + Practicals + Running Footers", color: "#161815" },
     ],
   },
@@ -142,69 +141,63 @@ export function InteractiveWorkflow() {
 
             {/* Center: High-Contrast Live Visual Sheet */}
             <div className="lg:col-span-6">
-              <div className="relative mx-auto max-w-[540px] border border-[#C9C6BC] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(11,12,11,0.22)] sm:p-8">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={current.num}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="flex items-center justify-between border-b border-[#DFDDD4] pb-3">
-                      <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#273621]">
-                        <Icon className="h-4 w-4" />
-                        {current.badge}
-                      </span>
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#273621] text-white">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
+              <div className="relative mx-auto max-w-[540px] border border-[#C9C6BC] bg-white p-6 shadow-lg sm:p-8">
+                <motion.div
+                  key={current.num}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="flex items-center justify-between border-b border-[#DFDDD4] pb-3">
+                    <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#273621]">
+                      <Icon className="h-4 w-4" />
+                      {current.badge}
+                    </span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#273621] text-white">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
 
-                    <div className="mt-5 space-y-2 border border-[#DFDDD4] bg-[#FAF9F6] p-4 font-mono text-xs leading-relaxed">
-                      {current.codeLines.map((line) => (
-                        <div key={line.ln} className="flex gap-3">
-                          <span className="w-10 shrink-0 select-none text-right text-[#848A80]">
-                            {line.ln}
-                          </span>
-                          <span
-                            className="break-all"
-                            style={{ color: line.color }}
-                          >
-                            {line.text}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="mt-5 space-y-2 border border-[#DFDDD4] bg-[#FAF9F6] p-4 font-mono text-xs leading-relaxed">
+                    {current.codeLines.map((line) => (
+                      <div key={line.ln} className="flex gap-3">
+                        <span className="w-10 shrink-0 select-none text-right text-[#848A80]">
+                          {line.ln}
+                        </span>
+                        <span
+                          className="break-all"
+                          style={{ color: line.color }}
+                        >
+                          {line.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
 
-                    <div className="mt-5 flex items-center justify-between font-mono text-[11px] text-[#5A6156]">
-                      <span>STEP 0{current.num} / 04</span>
-                      <span>A4 PRINT-READY OUTPUT</span>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
+                  <div className="mt-5 flex items-center justify-between font-mono text-[11px] text-[#5A6156]">
+                    <span>STEP 0{current.num} / 04</span>
+                    <span>A4 PRINT-READY OUTPUT</span>
+                  </div>
+                </motion.div>
               </div>
             </div>
 
             {/* Right: Step Narrative */}
             <div className="lg:col-span-3">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.num}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22 }}
-                  className="border-l-2 border-[#0B0C0B] pl-5"
-                >
-                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#0B0C0B]">
-                    {current.headline}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4A4E48]">
-                    {current.copy}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={current.num}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                className="border-l-2 border-[#0B0C0B] pl-5"
+              >
+                <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#0B0C0B]">
+                  {current.headline}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#4A4E48]">
+                  {current.copy}
+                </p>
+              </motion.div>
             </div>
           </div>
         </div>

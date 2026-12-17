@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ClipboardPaste, FileDown, FileText, Wand2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
-import { SAMPLE_NIRMA_LAB } from "@/lib/presets/sampleData";
+import { SHOWCASE_UNIVERSAL_COVER } from "@/lib/presets/sampleData";
 
 interface BentoStripProps {
   onLoadSample: () => void;
@@ -25,7 +25,7 @@ const HIGHLIGHTS = [
   },
   {
     icon: FileText,
-    text: "Generates exact Nirma University double-bordered cover pages & index tables.",
+    text: "Generates clean double-bordered academic cover pages & index tables for any university.",
   },
 ];
 
@@ -59,7 +59,7 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
       >
         <div className="max-w-[235px]">
           <h2 className="text-xl font-medium leading-snug tracking-[-0.02em]">
-            Preview a ready Nirma lab manual right now
+            Preview a ready academic lab manual right now
           </h2>
           <span className="mt-4 inline-flex items-center gap-1.5 border-b border-[#161815] pb-0.5 text-sm font-medium text-[#161815] transition group-hover:opacity-70">
             Load 3-Experiment Sample
@@ -71,7 +71,7 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
           transition={{ type: "spring", stiffness: 260, damping: 22 }}
           className="hidden w-24 shrink-0 rotate-3 sm:block"
         >
-          <NirmaCoverPreview cover={SAMPLE_NIRMA_LAB.cover} compact />
+          <NirmaCoverPreview cover={SHOWCASE_UNIVERSAL_COVER} compact />
         </motion.div>
       </div>
 

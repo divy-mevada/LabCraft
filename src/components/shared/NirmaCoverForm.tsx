@@ -51,7 +51,7 @@ export function NirmaCoverForm({
       >
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5A6156]">
-            Nirma Cover Page
+            Cover Page Details
           </p>
           <h2 className="mt-0.5 text-base font-medium tracking-[-0.01em] text-[#161815]">
             {cover.subjectName.trim() || "Subject & Student Details"}
@@ -206,7 +206,7 @@ export function NirmaCoverForm({
               <label className="mt-1 flex cursor-pointer items-center justify-between border border-dashed border-[#C7C4B8] bg-[#FAF9F6] px-3 py-2 text-xs text-[#5A6156] transition hover:border-[#495E40] hover:text-[#161815]">
                 <span className="inline-flex items-center gap-1.5 truncate">
                   <ImagePlus className="h-3.5 w-3.5 shrink-0" />
-                  {logoStatus || (cover.logoDataUrl ? "Custom logo active" : "Upload Nirma logo")}
+                  {logoStatus || (cover.logoDataUrl ? "Custom logo active" : "Upload institute logo")}
                 </span>
                 <input
                   type="file"
@@ -216,6 +216,46 @@ export function NirmaCoverForm({
                 />
               </label>
             </div>
+          </div>
+
+          {/* Institution & University Lines */}
+          <div className="grid grid-cols-1 gap-3 border-t border-[#EAE8E0] pt-3 sm:grid-cols-3">
+            <label className="block">
+              <span className="text-[11px] font-medium text-[#5A6156]">
+                Department / Institute
+              </span>
+              <input
+                type="text"
+                value={cover.instituteName}
+                onChange={(e) => onUpdateCover({ instituteName: e.target.value })}
+                placeholder="INSTITUTE OF TECHNOLOGY"
+                className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-1.5 text-xs uppercase text-[#161815] outline-none focus:border-[#495E40] focus:bg-white"
+              />
+            </label>
+            <label className="block">
+              <span className="text-[11px] font-medium text-[#5A6156]">
+                University Name
+              </span>
+              <input
+                type="text"
+                value={cover.universityName}
+                onChange={(e) => onUpdateCover({ universityName: e.target.value })}
+                placeholder="YOUR UNIVERSITY"
+                className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-1.5 text-xs uppercase text-[#161815] outline-none focus:border-[#495E40] focus:bg-white"
+              />
+            </label>
+            <label className="block">
+              <span className="text-[11px] font-medium text-[#5A6156]">
+                City / Campus Line
+              </span>
+              <input
+                type="text"
+                value={cover.locationLine}
+                onChange={(e) => onUpdateCover({ locationLine: e.target.value })}
+                placeholder="CITY – POSTAL CODE"
+                className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-1.5 text-xs uppercase text-[#161815] outline-none focus:border-[#495E40] focus:bg-white"
+              />
+            </label>
           </div>
         </div>
       ) : null}

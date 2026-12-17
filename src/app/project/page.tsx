@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ExternalLink,
   Eye,
   Layers,
+  LayoutTemplate,
   Loader2,
   PenLine,
   RefreshCw,
@@ -17,13 +19,18 @@ import { ProjectSectionEditor } from "@/components/project/ProjectSectionEditor"
 import { SourceIngestPanel } from "@/components/project/SourceIngestPanel";
 import { NirmaCoverForm } from "@/components/shared/NirmaCoverForm";
 import { NirmaCoverPreview } from "@/components/shared/NirmaCoverPreview";
+import { ProfileSettingsModal } from "@/components/shared/ProfileSettingsModal";
 import { StudioHeader } from "@/components/shared/StudioHeader";
+import { TemplateHubModal } from "@/components/templates/TemplateHubModal";
+import { useAuthAndTemplates } from "@/hooks/useAuthAndTemplates";
 import {
   buildProjectExportFilename,
   triggerBlobDownload,
 } from "@/lib/export/exportHelpers";
 import { useProjectStore } from "@/store/useProjectStore";
+import { useTemplateStore } from "@/store/useTemplateStore";
 import { DEFAULT_PROJECT_TEMPLATE_OPTIONS } from "@/types/project";
+import type { UserTemplate } from "@/types/template";
 
 type PreviewTab = "cover" | "body" | "pdf";
 
@@ -58,7 +65,19 @@ export default function ProjectStudioPage() {
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showShareBanner, setShowShareBanner] = useState(false);
+  const [showTemplatesModal, setShowTemplatesModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const { profile, setProfile, signOut } = useAuthAndTemplates();
+  const savedTemplates = useTemplateStore((s) => s.templates);
+
+  const applyTemplateToProject = (tpl: UserTemplate) => {
+    updateCover(structuredClone(tpl.cover));
+    if (tpl.options.projectOptions) {
+      updateTemplateOptions(tpl.options.projectOptions);
+    }
+  };
 
   const options = report.templateOptions ?? DEFAULT_PROJECT_TEMPLATE_OPTIONS;
 
@@ -149,10 +168,14 @@ export default function ProjectStudioPage() {
         courseCode={report.cover.courseCode}
         hasHydrated={hasHydrated}
         exportingFormat={exportingFormat}
+        templateCount={savedTemplates.length}
+        profile={profile}
+        onOpenTemplates={() => setShowTemplatesModal(true)}
+        onOpenProfile={() => setShowProfileModal(true)}
         onLoadSample={() => {
           loadSampleProject();
           setPreviewTab("body");
-          showNotice("Loaded Chernobyl Disaster Case Study sample.");
+          showNotice("Loaded Case Study sample.");
         }}
         onReset={() => {
           resetProject();
@@ -161,6 +184,44 @@ export default function ProjectStudioPage() {
         onExportPdf={() => void handleExportPdf()}
         onExportDocx={() => void handleExportDocx()}
       />
+
+      <TemplateHubModal
+        open={showTemplatesModal}
+        currentMode="project"
+        currentCover={report.cover}
+        currentOptions={{ projectOptions: options }}
+        profile={profile}
+        onClose={() => setShowTemplatesModal(false)}
+        onApplyTemplate={applyTemplateToProject}
+        onNotice={showNotice}
+      />
+
+      {profile ? (
+        <ProfileSettingsModal
+          open={showProfileModal}
+          profile={profile}
+          onClose={() => setShowProfileModal(false)}
+          onProfileSaved={setProfile}
+          onApplyToCover={(p) => {
+            updateCover({
+              instituteName: p.department || report.cover.instituteName,
+              universityName: p.universityName || report.cover.universityName,
+              locationLine: p.cityLine || report.cover.locationLine,
+              students: [
+                {
+                  id: report.cover.students[0]?.id || "ps-1",
+                  name: p.fullName || report.cover.students[0]?.name || "",
+                  rollNumber:
+                    p.rollNumber || report.cover.students[0]?.rollNumber || "",
+                },
+                ...report.cover.students.slice(1),
+              ],
+            });
+          }}
+          onSignOut={signOut}
+          onNotice={showNotice}
+        />
+      ) : null}
 
       {toast ? (
         <div className="fixed bottom-5 right-5 z-50 border border-[#273621] bg-[#0B0C0B] px-4 py-2.5 text-xs font-medium text-white shadow-lg">
@@ -233,6 +294,54 @@ export default function ProjectStudioPage() {
             mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
+          {/* Quick Templates Bar */}
+          <section className="flex flex-wrap items-center justify-between gap-2 border border-[#DFDDD4] bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#5A6156]">
+                <LayoutTemplate className="h-3.5 w-3.5 text-[#273621]" />
+                Your Templates:
+              </span>
+              {!profile ? (
+                <span className="text-xs text-[#5A6156]">
+                  Sign in to save, import &amp; share templates
+                </span>
+              ) : savedTemplates.length === 0 ? (
+                <span className="text-xs text-[#848A80]">None saved yet</span>
+              ) : (
+                savedTemplates.slice(0, 3).map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => {
+                      applyTemplateToProject(tpl);
+                      showNotice(`Applied template "${tpl.name}".`);
+                    }}
+                    className="border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B] hover:bg-[#F3F2EC] cursor-pointer"
+                  >
+                    {tpl.name}
+                  </button>
+                ))
+              )}
+            </div>
+
+            {!profile ? (
+              <Link
+                href="/login?next=/project"
+                className="text-xs font-medium text-[#273621] underline underline-offset-4 hover:opacity-75"
+              >
+                Sign in to unlock
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowTemplatesModal(true)}
+                className="text-xs font-medium text-[#273621] underline underline-offset-4 hover:opacity-75 cursor-pointer"
+              >
+                Create / Import / Manage
+              </button>
+            )}
+          </section>
+
           <NirmaCoverForm
             cover={report.cover}
             onUpdateCover={updateCover}

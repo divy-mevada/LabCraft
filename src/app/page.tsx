@@ -1,21 +1,43 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, User } from "lucide-react";
 import { motion } from "motion/react";
 import { BentoStrip } from "@/components/landing/BentoStrip";
 import { BlueprintSpecsFooter } from "@/components/landing/BlueprintSpecsFooter";
 import { ExplodedStackSection } from "@/components/landing/ExplodedStackSection";
+import { FaqSection } from "@/components/landing/FaqSection";
 import { HeroShowcase } from "@/components/landing/HeroShowcase";
 import { InteractiveWorkflow } from "@/components/landing/InteractiveWorkflow";
 import { PrivacyStatementBand } from "@/components/landing/PrivacyStatementBand";
+import { ScenariosBentoSection } from "@/components/landing/ScenariosBentoSection";
 import { ScrollProgressBar } from "@/components/landing/ScrollProgressBar";
 import { useLabStore } from "@/store/useLabStore";
+import type { UserProfile } from "@/types/template";
 
 export default function HomePage() {
   const router = useRouter();
   const loadSampleLab = useLabStore((state) => state.loadSampleLab);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/profile", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { profile?: UserProfile | null } | null) => {
+        if (active && data?.profile) {
+          setProfile(data.profile);
+        }
+      })
+      .catch(() => {
+        // Guest fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLoadSample = () => {
     loadSampleLab();
@@ -44,15 +66,39 @@ export default function HomePage() {
             <a href="#workflow" className="transition hover:text-white">
               Workflow
             </a>
+            <a href="#specs" className="transition hover:text-white">
+              Specs
+            </a>
           </nav>
 
-          <Link
-            href="/lab"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0C0B] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#1e221d]"
-          >
-            Open Studio
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2.5">
+            {profile ? (
+              <Link
+                href="/lab"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+              >
+                <User className="h-3.5 w-3.5 text-[#C7D9B7]" />
+                <span className="max-w-[110px] truncate">
+                  {profile.fullName || profile.rollNumber || profile.email}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+              >
+                Sign In
+              </Link>
+            )}
+
+            <Link
+              href="/lab"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0C0B] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#1e221d]"
+            >
+              Open Studio
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </header>
 
         {/* Main Hero Grid */}
@@ -66,7 +112,7 @@ export default function HomePage() {
           >
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide text-white/90 backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C7D9B7]" />
-              Nirma University Edition · PDF &amp; Word (.docx)
+              Universal Academic Studio · PDF &amp; Word (.docx)
             </div>
 
             <h1 className="text-[44px] font-medium leading-[0.96] tracking-[-0.04em] sm:text-[62px] lg:text-[74px]">
@@ -113,17 +159,25 @@ export default function HomePage() {
         <BentoStrip onLoadSample={handleLoadSample} />
       </section>
 
-      {/* BITKEY-STYLE SECTION 2: MATTE BLACK EXPLODED STACK */}
+      {/* SECTION 2: MATTE BLACK EXPLODED STACK */}
       <ExplodedStackSection />
 
-      {/* BITKEY-STYLE SECTION 3: STICKY SCROLL-PINNED WALKTHROUGH */}
+      {/* SECTION 3: 3-CARD DEADLINE SCENARIOS + COMPATIBILITY STRIP */}
+      <ScenariosBentoSection />
+
+      {/* SECTION 4: STICKY SCROLL-PINNED WALKTHROUGH */}
       <InteractiveWorkflow />
 
-      {/* BITKEY-STYLE SECTION 4: HIGH-CONTRAST STATEMENT BAND */}
+      {/* SECTION 5: HIGH-CONTRAST STATEMENT BAND */}
       <PrivacyStatementBand />
 
-      {/* BITKEY-STYLE SECTION 5: TECHNICAL BLUEPRINT SPECS + FOOTER */}
-      <BlueprintSpecsFooter />
+      {/* SECTION 6: INTERACTIVE FAQ */}
+      <FaqSection />
+
+      {/* SECTION 7: TECHNICAL BLUEPRINT SPECS + CLOSING FOOTER */}
+      <div id="specs">
+        <BlueprintSpecsFooter />
+      </div>
     </div>
   );
 }
