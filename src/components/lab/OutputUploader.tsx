@@ -96,7 +96,7 @@ export function OutputUploader({
   return (
     <div className="space-y-4">
       <label className="block">
-        <span className="text-xs font-medium text-[#5A6156]">
+        <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">
           Terminal / Text Output
         </span>
         <textarea
@@ -104,7 +104,7 @@ export function OutputUploader({
           value={outputText}
           onChange={(e) => onChangeOutputText(e.target.value)}
           placeholder="Paste console output here (optional if attaching screenshots)..."
-          className="mt-1 w-full border border-[#DFDDD4] bg-[#161815] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#D7E2CE] placeholder:text-white/35 outline-none transition focus:border-[#495E40]"
+          className="mt-1 w-full border border-[#DFDDD4] bg-[#161815] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#D7E2CE] placeholder:text-white/35 outline-none transition focus:border-[#495E40] dark:border-[#2B332B] dark:bg-[#0D100D]"
         />
       </label>
 
@@ -118,30 +118,30 @@ export function OutputUploader({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className={`border border-dashed p-4 outline-none transition focus:border-[#0B0C0B] ${
+        className={`border border-dashed p-4 outline-none transition focus:border-[#0B0C0B] dark:focus:border-[#8FB37C] ${
           isDragging
-            ? "border-[#273621] bg-[#E3E7DD]"
-            : "border-[#C7C4B8] bg-[#FAF9F6]"
+            ? "border-[#273621] bg-[#E3E7DD] dark:border-[#8FB37C] dark:bg-[#1E281B]"
+            : "border-[#C7C4B8] bg-[#FAF9F6] dark:border-[#2B332B] dark:bg-[#1C211C]"
         }`}
       >
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white dark:bg-[#E7ECE1] dark:text-[#0B0C0B]">
               <ClipboardPaste className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-medium text-[#161815]">
+              <p className="text-xs font-medium text-[#161815] dark:text-[#F1EFE8]">
                 {isCompressing
                   ? "Compressing screenshot..."
                   : "Click here & press Ctrl+V to paste screenshot"}
               </p>
-              <p className="text-[11px] text-[#5A6156]">
+              <p className="text-[11px] text-[#5A6156] dark:text-[#A2ACA0]">
                 Works directly with Snipping Tool (Win+Shift+S), or drop/browse PNG &amp; JPG.
               </p>
             </div>
           </div>
 
-          <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-[#DFDDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B]">
+          <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-[#DFDDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B] dark:border-[#2B332B] dark:bg-[#151915] dark:text-[#F1EFE8] dark:hover:border-[#8FB37C]">
             <ImagePlus className="h-3.5 w-3.5" />
             Add Image
             <input
@@ -160,9 +160,9 @@ export function OutputUploader({
             {outputImages.map((img, idx) => (
               <div
                 key={img.id}
-                className="border border-[#DFDDD4] bg-white p-2.5"
+                className="border border-[#DFDDD4] bg-white p-2.5 dark:border-[#2B332B] dark:bg-[#151915]"
               >
-                <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-[#F3F2EC]">
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-[#F3F2EC] dark:bg-[#101310]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img.dataUrl}
@@ -185,9 +185,9 @@ export function OutputUploader({
                     value={img.caption ?? ""}
                     onChange={(e) => onUpdateImageCaption(img.id, e.target.value)}
                     placeholder={`Output Figure ${idx + 1} caption (optional)`}
-                    className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2 py-1 text-[11px] text-[#161815] outline-none focus:border-[#495E40] focus:bg-white"
+                    className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2 py-1 text-[11px] text-[#161815] outline-none focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
                   />
-                  <span className="shrink-0 font-mono text-[10px] text-[#5A6156]">
+                  <span className="shrink-0 font-mono text-[10px] text-[#5A6156] dark:text-[#A2ACA0]">
                     {formatKb(img.sizeBytes)}
                   </span>
                 </div>

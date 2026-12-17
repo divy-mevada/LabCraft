@@ -45,7 +45,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F2EC] text-[#161815]">
+    <div className="min-h-screen bg-[#F3F2EC] text-[#161815] dark:bg-[#0D100D] dark:text-[#F1EFE8]">
       <ScrollProgressBar />
 
       {/* HERO ATMOSPHERE + ANCHORED BENTO STRIP */}

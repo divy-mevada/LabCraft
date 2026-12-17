@@ -27,14 +27,14 @@ export function BlueprintSpecsFooter() {
   return (
     <>
       {/* TECHNICAL BLUEPRINT SPECS BAND */}
-      <section className="bg-[#D9D7CE] px-6 py-20 text-[#161815] sm:px-10 sm:py-24">
+      <section className="bg-[#D9D7CE] px-6 py-20 text-[#161815] dark:bg-[#141814] dark:text-[#F1EFE8] sm:px-10 sm:py-24">
         <div className="mx-auto max-w-[1320px]">
           <ScrollReveal>
-            <div className="flex flex-col justify-between gap-4 border-b border-[#161815]/25 pb-5 sm:flex-row sm:items-end">
-              <h2 className="text-3xl font-semibold uppercase tracking-[-0.03em] text-[#0B0C0B] sm:text-4xl">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#161815]/25 pb-5 dark:border-[#2B332B] sm:flex-row sm:items-end">
+              <h2 className="text-3xl font-semibold uppercase tracking-[-0.03em] text-[#0B0C0B] dark:text-[#F1EFE8] sm:text-4xl">
                 Specs
               </h2>
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#373A34]">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#373A34] dark:text-[#A2ACA0]">
                 PRINT &amp; DOCUMENT ARCHITECTURE
               </span>
             </div>
@@ -43,12 +43,12 @@ export function BlueprintSpecsFooter() {
               {SPECS.map((spec) => (
                 <div
                   key={spec.label}
-                  className="border-b border-[#161815]/15 pb-5"
+                  className="border-b border-[#161815]/15 pb-5 dark:border-[#2B332B]"
                 >
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#3F433C]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#3F433C] dark:text-[#A9C496]">
                     {spec.label}
                   </p>
-                  <p className="mt-2 text-base font-medium text-[#0B0C0B]">
+                  <p className="mt-2 text-base font-medium text-[#0B0C0B] dark:text-[#F1EFE8]">
                     {spec.value}
                   </p>
                 </div>
@@ -56,12 +56,12 @@ export function BlueprintSpecsFooter() {
             </div>
 
             {/* Wireframe A4 Double-Border Schematic */}
-            <div className="mt-12 grid grid-cols-1 items-center gap-8 border border-[#161815]/25 bg-[#E5E3DB] p-8 lg:grid-cols-12">
+            <div className="mt-12 grid grid-cols-1 items-center gap-8 border border-[#161815]/25 bg-[#E5E3DB] p-8 dark:border-[#2B332B] dark:bg-[#1B201B] lg:grid-cols-12">
               <div className="flex justify-center lg:col-span-5">
                 <svg
                   viewBox="0 0 280 180"
                   fill="none"
-                  className="h-40 w-full max-w-[280px] text-[#161815]"
+                  className="h-40 w-full max-w-[280px] text-[#161815] dark:text-[#C7D9B7]"
                   aria-hidden="true"
                 >
                   {/* A4 Sheet Blueprint */}
@@ -108,28 +108,28 @@ export function BlueprintSpecsFooter() {
 
               <div className="grid grid-cols-2 gap-6 font-mono text-xs sm:grid-cols-3 lg:col-span-7">
                 <div>
-                  <p className="text-[#4A4E48]">COVER BORDER</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">DOUBLE 2PT / 0.8PT</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">COVER BORDER</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">DOUBLE 2PT / 0.8PT</p>
                 </div>
                 <div>
-                  <p className="text-[#4A4E48]">IMAGE CAP</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">1400PX JPEG 82%</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">IMAGE CAP</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">1400PX JPEG 82%</p>
                 </div>
                 <div>
-                  <p className="text-[#4A4E48]">STORAGE</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">INDEXEDDB PERSIST</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">STORAGE</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">INDEXEDDB PERSIST</p>
                 </div>
                 <div>
-                  <p className="text-[#4A4E48]">COMPILE TIME</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">&lt; 10 SECONDS</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">COMPILE TIME</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">&lt; 10 SECONDS</p>
                 </div>
                 <div>
-                  <p className="text-[#4A4E48]">WORD SUPPORT</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">OOXML (.DOCX)</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">WORD SUPPORT</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">OOXML (.DOCX)</p>
                 </div>
                 <div>
-                  <p className="text-[#4A4E48]">DIAGRAMS</p>
-                  <p className="mt-1 font-semibold text-[#0B0C0B]">CANVAS VECTOR PNG</p>
+                  <p className="text-[#4A4E48] dark:text-[#A2ACA0]">DIAGRAMS</p>
+                  <p className="mt-1 font-semibold text-[#0B0C0B] dark:text-[#F1EFE8]">CANVAS VECTOR PNG</p>
                 </div>
               </div>
             </div>

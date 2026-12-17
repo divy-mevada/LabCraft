@@ -66,18 +66,18 @@ export function PracticalEditor({
   };
 
   return (
-    <section className="border border-[#DFDDD4] bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFDDD4] pb-3.5">
+    <section className="border border-[#DFDDD4] bg-white p-5 dark:border-[#2B332B] dark:bg-[#151915]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFDDD4] pb-3.5 dark:border-[#2B332B]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5A6156]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5A6156] dark:text-[#A2ACA0]">
             Editing Practical #{practical.order}
           </p>
-          <h3 className="mt-0.5 text-base font-medium text-[#161815]">
+          <h3 className="mt-0.5 text-base font-medium text-[#161815] dark:text-[#F1EFE8]">
             {practical.title.trim() || `Practical ${practical.order}`}
           </h3>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#DFDDD4] bg-[#F3F2EC] px-3 py-1.5 text-xs font-medium text-[#161815] transition hover:bg-[#EAE8E0]">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#DFDDD4] bg-[#F3F2EC] px-3 py-1.5 text-xs font-medium text-[#161815] transition hover:bg-[#EAE8E0] dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:hover:bg-[#232922]">
           <Upload className="h-3.5 w-3.5" />
           Load File
           <input
@@ -93,7 +93,7 @@ export function PracticalEditor({
         {/* Title, Language, Optional Date */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <label className="block sm:col-span-6">
-            <span className="text-xs font-medium text-[#5A6156]">
+            <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">
               Practical Title
             </span>
             <input
@@ -101,18 +101,18 @@ export function PracticalEditor({
               value={practical.title}
               onChange={(e) => onUpdate({ title: e.target.value })}
               placeholder="e.g. Binary Search on Sorted Array"
-              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
             />
           </label>
 
           <label className="block sm:col-span-3">
-            <span className="text-xs font-medium text-[#5A6156]">Language</span>
+            <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">Language</span>
             <select
               value={practical.language}
               onChange={(e) =>
                 onUpdate({ language: e.target.value as SupportedLanguage })
               }
-              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
             >
               {LANGUAGES.map((lang) => (
                 <option key={lang} value={lang}>
@@ -123,34 +123,34 @@ export function PracticalEditor({
           </label>
 
           <label className="block sm:col-span-3">
-            <span className="text-xs font-medium text-[#5A6156]">
-              Date <span className="font-normal text-[#848A80]">(opt)</span>
+            <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">
+              Date <span className="font-normal text-[#848A80] dark:text-[#6E786A]">(opt)</span>
             </span>
             <input
               type="date"
               value={practical.date ?? ""}
               onChange={(e) => onUpdate({ date: e.target.value })}
-              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-2 text-xs text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-2.5 py-2 text-xs text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
             />
           </label>
         </div>
 
         {/* Aim */}
         <label className="block">
-          <span className="text-xs font-medium text-[#5A6156]">Aim</span>
+          <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">Aim</span>
           <textarea
             rows={2}
             value={practical.aim}
             onChange={(e) => onUpdate({ aim: e.target.value })}
             placeholder="To implement and analyze..."
-            className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+            className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
           />
         </label>
 
         {/* Optional Input Notes */}
         {showInputSection ? (
           <label className="block">
-            <span className="text-xs font-medium text-[#5A6156]">
+            <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">
               Input / Test Case Notes
             </span>
             <input
@@ -158,7 +158,7 @@ export function PracticalEditor({
               value={practical.inputNotes ?? ""}
               onChange={(e) => onUpdate({ inputNotes: e.target.value })}
               placeholder="e.g. Array elements: 10 22 35 48 64 90, target = 48"
-              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+              className="mt-1 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3 py-2 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
             />
           </label>
         ) : null}
@@ -166,9 +166,9 @@ export function PracticalEditor({
         {/* Source Code */}
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#5A6156]">
+            <span className="text-xs font-medium text-[#5A6156] dark:text-[#A2ACA0]">
               Source Code{" "}
-              <span className="ml-1 font-mono text-[11px] text-[#848A80]">
+              <span className="ml-1 font-mono text-[11px] text-[#848A80] dark:text-[#6E786A]">
                 ({lineCount} {lineCount === 1 ? "line" : "lines"})
               </span>
             </span>
@@ -180,7 +180,7 @@ export function PracticalEditor({
                 onNotice("Normalized tabs and indentation.");
               }}
               disabled={!practical.code.trim()}
-              className="inline-flex items-center gap-1.5 border border-[#DFDDD4] bg-[#F3F2EC] px-2.5 py-1 text-[11px] font-medium text-[#273621] transition hover:bg-[#EAE8E0] disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 border border-[#DFDDD4] bg-[#F3F2EC] px-2.5 py-1 text-[11px] font-medium text-[#273621] transition hover:bg-[#EAE8E0] disabled:opacity-40 dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#A9C496] dark:hover:bg-[#232922] cursor-pointer"
             >
               <Wand2 className="h-3 w-3" />
               Fix Indentation
@@ -194,7 +194,7 @@ export function PracticalEditor({
             onChange={(e) => onUpdate({ code: e.target.value })}
             onKeyDown={handleCodeTabKey}
             placeholder="Paste your C, C++, Python, Java, or SQL program here..."
-            className="mt-1.5 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-3 font-mono text-xs leading-relaxed text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+            className="mt-1.5 w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-3 font-mono text-xs leading-relaxed text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#101310] dark:text-[#E7ECE1] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C]"
           />
         </div>
 

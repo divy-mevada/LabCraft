@@ -189,7 +189,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#F3F2EC] text-[#161815] lg:grid-cols-12">
+    <div className="grid min-h-screen grid-cols-1 bg-[#F3F2EC] text-[#161815] dark:bg-[#0D100D] dark:text-[#F1EFE8] lg:grid-cols-12">
       {/* LEFT ATMOSPHERIC EDITORIAL PANEL */}
       <aside className="hero-atmosphere relative flex flex-col justify-between overflow-hidden px-6 py-8 text-white sm:px-10 lg:col-span-6 lg:px-12 lg:py-10">
         <div className="relative z-10 flex items-center justify-between">
@@ -275,10 +275,10 @@ function LoginContent() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-[440px] border border-[#DFDDD4] bg-white p-7 shadow-[0_24px_60px_-24px_rgba(11,12,11,0.12)] sm:p-9"
+          className="mx-auto w-full max-w-[440px] border border-[#DFDDD4] bg-white p-7 shadow-[0_24px_60px_-24px_rgba(11,12,11,0.12)] dark:border-[#2B332B] dark:bg-[#151915] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-9"
         >
           {/* Mode Switcher */}
-          <div className="grid grid-cols-2 border border-[#DFDDD4] bg-[#F3F2EC] p-1">
+          <div className="grid grid-cols-2 border border-[#DFDDD4] bg-[#F3F2EC] p-1 dark:border-[#2B332B] dark:bg-[#101310]">
             {(
               [
                 { id: "signin", label: "Sign In" },
@@ -301,12 +301,14 @@ function LoginContent() {
                     <motion.span
                       layoutId="login-mode-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 bg-[#0B0C0B]"
+                      className="absolute inset-0 bg-[#0B0C0B] dark:bg-[#E7ECE1]"
                     />
                   ) : null}
                   <span
                     className={`relative z-10 ${
-                      active ? "text-white" : "text-[#5A6156] hover:text-[#161815]"
+                      active
+                        ? "text-white dark:text-[#0B0C0B]"
+                        : "text-[#5A6156] hover:text-[#161815] dark:text-[#A2ACA0] dark:hover:text-[#F1EFE8]"
                     }`}
                   >
                     {tab.label}
@@ -317,15 +319,15 @@ function LoginContent() {
           </div>
 
           <div className="mt-6">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#495E40]">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#495E40] dark:text-[#A9C496]">
               {mode === "signin" ? "WELCOME BACK" : "NEW ACCOUNT"}
             </p>
-            <h2 className="mt-1 text-2xl font-medium tracking-[-0.02em] text-[#161815]">
+            <h2 className="mt-1 text-2xl font-medium tracking-[-0.02em] text-[#161815] dark:text-[#F1EFE8]">
               {mode === "signin"
                 ? "Sign in to LabCraft"
                 : "Create your student account"}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5A6156]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#5A6156] dark:text-[#A2ACA0]">
               {mode === "signin"
                 ? "Access your saved cover templates, shared links, and profile defaults."
                 : "Save templates across courses and import shared links from classmates."}
@@ -341,7 +343,7 @@ function LoginContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="mt-5 flex items-start gap-2.5 border border-[#E5B8B8] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]"
+                className="mt-5 flex items-start gap-2.5 border border-[#E5B8B8] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#991B1B] dark:border-[#6B2828] dark:bg-[#2A1414] dark:text-[#FCA5A5]"
               >
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
@@ -353,7 +355,7 @@ function LoginContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="mt-5 flex items-start gap-2.5 border border-[#D2D6C8] bg-[#E8ECE2] px-3.5 py-2.5 text-xs text-[#273621]"
+                className="mt-5 flex items-start gap-2.5 border border-[#D2D6C8] bg-[#E8ECE2] px-3.5 py-2.5 text-xs text-[#273621] dark:border-[#394A32] dark:bg-[#1E281B] dark:text-[#C7D9B7]"
               >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{message}</span>
@@ -367,10 +369,10 @@ function LoginContent() {
             whileTap={{ scale: 0.99 }}
             onClick={() => void handleGoogleLogin()}
             disabled={loading || googleLoading}
-            className="mt-6 flex w-full items-center justify-center gap-2.5 border border-[#DFDDD4] bg-white px-4 py-3 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B] hover:bg-[#FAF9F6] disabled:opacity-50 cursor-pointer"
+            className="mt-6 flex w-full items-center justify-center gap-2.5 border border-[#DFDDD4] bg-white px-4 py-3 text-xs font-medium text-[#161815] transition hover:border-[#0B0C0B] hover:bg-[#FAF9F6] disabled:opacity-50 dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:hover:border-[#8FB37C] dark:hover:bg-[#232922] cursor-pointer"
           >
             {googleLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#273621]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#273621] dark:text-[#A9C496]" />
             ) : (
               <GoogleIcon />
             )}
@@ -380,17 +382,17 @@ function LoginContent() {
           </motion.button>
 
           {googleEnabled === false ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-[#5A6156]">
+            <p className="mt-2 text-[11px] leading-relaxed text-[#5A6156] dark:text-[#A2ACA0]">
               Google OAuth is currently disabled in Supabase settings. Enable{" "}
               <span className="font-mono">Providers → Google</span> or sign in with
               email below.
             </p>
           ) : null}
 
-          <div className="my-6 flex items-center gap-3 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#848A80]">
-            <span className="h-px flex-1 bg-[#DFDDD4]" />
+          <div className="my-6 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#848A80] dark:text-[#6E786A]">
+            <span className="h-px flex-1 bg-[#DFDDD4] dark:bg-[#2B332B]" />
             <span>or with email</span>
-            <span className="h-px flex-1 bg-[#DFDDD4]" />
+            <span className="h-px flex-1 bg-[#DFDDD4] dark:bg-[#2B332B]" />
           </div>
 
           {/* Email Form */}
@@ -405,7 +407,7 @@ function LoginContent() {
                   transition={{ duration: 0.22 }}
                   className="overflow-hidden"
                 >
-                  <label className="mb-1.5 block text-xs font-medium text-[#161815]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#161815] dark:text-[#F1EFE8]">
                     Full Name
                   </label>
                   <input
@@ -414,14 +416,14 @@ function LoginContent() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Aarav Patel"
-                    className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+                    className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
                   />
                 </motion.div>
               ) : null}
             </AnimatePresence>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#161815]">
+              <label className="mb-1.5 block text-xs font-medium text-[#161815] dark:text-[#F1EFE8]">
                 Email Address
               </label>
               <input
@@ -431,12 +433,12 @@ function LoginContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@university.edu"
-                className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+                className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#161815]">
+              <label className="mb-1.5 block text-xs font-medium text-[#161815] dark:text-[#F1EFE8]">
                 Password
               </label>
               <div className="relative">
@@ -450,13 +452,13 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 pr-10 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white"
+                  className="w-full border border-[#DFDDD4] bg-[#FAF9F6] px-3.5 py-2.5 pr-10 text-sm text-[#161815] outline-none transition focus:border-[#495E40] focus:bg-white dark:border-[#2B332B] dark:bg-[#1C211C] dark:text-[#F1EFE8] dark:placeholder:text-[#6E786A] dark:focus:border-[#8FB37C] dark:focus:bg-[#151915]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6156] hover:text-[#161815] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6156] hover:text-[#161815] dark:text-[#A2ACA0] dark:hover:text-[#F1EFE8] cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -471,7 +473,7 @@ function LoginContent() {
               type="submit"
               whileTap={{ scale: 0.99 }}
               disabled={loading || googleLoading}
-              className="inline-flex w-full items-center justify-center gap-2 bg-[#0B0C0B] px-4 py-3 text-xs font-medium text-white transition hover:bg-[#232722] disabled:opacity-50 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 bg-[#0B0C0B] px-4 py-3 text-xs font-medium text-white transition hover:bg-[#232722] disabled:opacity-50 dark:bg-[#E7ECE1] dark:text-[#0B0C0B] dark:hover:bg-white cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -490,11 +492,11 @@ function LoginContent() {
             </motion.button>
           </form>
 
-          <div className="mt-6 flex items-center justify-between border-t border-[#DFDDD4] pt-5 text-xs text-[#5A6156]">
+          <div className="mt-6 flex items-center justify-between border-t border-[#DFDDD4] pt-5 text-xs text-[#5A6156] dark:border-[#2B332B] dark:text-[#A2ACA0]">
             <span>Want to try PDF export first?</span>
             <Link
               href="/lab"
-              className="font-medium text-[#273621] underline underline-offset-4 hover:opacity-75"
+              className="font-medium text-[#273621] underline underline-offset-4 hover:opacity-75 dark:text-[#A9C496]"
             >
               Continue as Guest
             </Link>
@@ -509,7 +511,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F3F2EC] text-xs text-[#5A6156]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F3F2EC] text-xs text-[#5A6156] dark:bg-[#0D100D] dark:text-[#A2ACA0]">
           Loading sign-in...
         </div>
       }

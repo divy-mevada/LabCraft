@@ -55,13 +55,13 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
             onLoadSample();
           }
         }}
-        className="group flex cursor-pointer items-center justify-between gap-4 bg-[#F3F2EC] p-7 text-[#161815] md:col-span-5 sm:p-8"
+        className="group flex cursor-pointer items-center justify-between gap-4 bg-[#F3F2EC] p-7 text-[#161815] dark:bg-[#171C16] dark:text-[#F1EFE8] md:col-span-5 sm:p-8"
       >
         <div className="max-w-[235px]">
           <h2 className="text-xl font-medium leading-snug tracking-[-0.02em]">
             Preview a ready academic lab manual right now
           </h2>
-          <span className="mt-4 inline-flex items-center gap-1.5 border-b border-[#161815] pb-0.5 text-sm font-medium text-[#161815] transition group-hover:opacity-70">
+          <span className="mt-4 inline-flex items-center gap-1.5 border-b border-[#161815] pb-0.5 text-sm font-medium text-[#161815] transition group-hover:opacity-70 dark:border-[#C7D9B7] dark:text-[#C7D9B7]">
             Load 3-Experiment Sample
           </span>
         </div>
@@ -76,7 +76,7 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
       </div>
 
       {/* Block 2: Pure White — Animated Feature Rotator */}
-      <div className="flex flex-col justify-between bg-white p-7 text-[#161815] md:col-span-3 sm:p-8">
+      <div className="flex flex-col justify-between bg-white p-7 text-[#161815] dark:bg-[#121612] dark:text-[#F1EFE8] md:col-span-3 sm:p-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTick}
@@ -86,10 +86,10 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-start gap-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0C0B] text-white dark:bg-[#C7D9B7] dark:text-[#0B0C0B]">
               <Icon className="h-4 w-4" />
             </span>
-            <p className="min-h-[60px] text-sm leading-relaxed text-[#4A4E48]">
+            <p className="min-h-[60px] text-sm leading-relaxed text-[#4A4E48] dark:text-[#A2ACA0]">
               {current.text}
             </p>
           </motion.div>
@@ -104,12 +104,12 @@ export function BentoStrip({ onLoadSample }: BentoStripProps) {
               aria-label={`Show feature ${idx + 1}`}
               className="relative py-1.5 cursor-pointer"
             >
-              <span className="block h-1 w-8 bg-[#E4E2DA]" />
+              <span className="block h-1 w-8 bg-[#E4E2DA] dark:bg-[#2B332B]" />
               {idx === activeTick ? (
                 <motion.span
                   layoutId="bento-active-bar"
                   transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                  className="absolute left-0 top-1.5 h-1 w-8 bg-[#0B0C0B]"
+                  className="absolute left-0 top-1.5 h-1 w-8 bg-[#0B0C0B] dark:bg-[#C7D9B7]"
                 />
               ) : null}
             </button>
